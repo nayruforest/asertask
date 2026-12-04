@@ -1,38 +1,3 @@
-:root {
-    --pos-bg: #0c1222;
-    --pos-panel: #161f33;
-    --pos-surface: #1c2742;
-    --pos-surface-hover: #223050;
-    --pos-text: #e8ecf4;
-    --pos-text-muted: #7b8db0;
-    --pos-border: #2a3654;
-    --pos-border-light: rgba(255, 255, 255, 0.08);
-
-    /* Accent unique Sky Blue */
-    --pos-accent: #38bdf8;
-    --pos-accent-hover: #0ea5e9;
-    --pos-accent-glow: 0 0 20px rgba(56, 189, 248, 0.2);
-
-    /* Rétrocompatibilité variables */
-    --pos-primary: #38bdf8;
-    --pos-primary-hover: #0ea5e9;
-    --pos-secondary: #38bdf8;
-    --pos-card: #38bdf8;
-
-    /* Bouton Encaisser (Indigo distinct) */
-    --pos-checkout: #6366f1;
-    --pos-checkout-hover: #4f46e5;
-    --pos-checkout-glow: 0 4px 18px rgba(99, 102, 241, 0.4);
-
-    /* Sémantiques */
-    --pos-success: #34d399;
-    --pos-warning: #fbbf24;
-    --pos-danger: #f87171;
-
-    --pos-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
-    --pos-shadow-glow: 0 0 20px rgba(56, 189, 248, 0.2);
-}
-
 html:has(.pos-layout),
 body.pos-page:has(.pos-layout) {
     height: 100vh !important;
@@ -41,8 +6,8 @@ body.pos-page:has(.pos-layout) {
 }
 
 body {
-    background-color: var(--pos-bg) !important;
-    color: var(--pos-text) !important;
+    background-color: var(--bg-main) !important;
+    color: var(--text-secondary) !important;
 }
 
 body.pos-page:has(.pos-layout) .app-header {
@@ -86,7 +51,7 @@ body.pos-page:has(.pos-layout) .main-content {
     min-height: 0;
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
-    scrollbar-color: var(--pos-border) transparent;
+    scrollbar-color: var(--border-color) transparent;
 }
 
 .pos-main::-webkit-scrollbar {
@@ -98,7 +63,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .pos-main::-webkit-scrollbar-thumb {
-    background: var(--pos-border);
+    background: var(--border-color);
     border-radius: 4px;
 }
 
@@ -111,11 +76,11 @@ body.pos-page:has(.pos-layout) .main-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--pos-panel);
+    background: var(--bg-sidebar);
     padding: 10px 18px;
     border-radius: 12px;
-    box-shadow: var(--pos-shadow);
-    border: 1px solid var(--pos-border);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
     flex-shrink: 0;
     position: sticky;
     top: 0;
@@ -129,9 +94,9 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .back-btn {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
     width: 34px;
     height: 34px;
     display: flex;
@@ -143,9 +108,9 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .back-btn:hover {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
     transform: translateX(-3px);
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
 }
@@ -168,7 +133,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .pos-title-area h1 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-heading);
     margin: 0;
     font-size: 1.25rem;
     font-weight: 700;
@@ -181,7 +146,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .pos-title-area h1 .pos-title-sub,
 .pos-title-area h1 span:last-child {
-    color: var(--pos-accent) !important;
+    color: var(--primary) !important;
 }
 
 .pos-stats {
@@ -193,10 +158,10 @@ body.pos-page:has(.pos-layout) .main-content {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: var(--pos-surface);
+    background: var(--bg-card);
     padding: 6px 14px;
     border-radius: 10px;
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     transition: all 0.2s ease;
 }
 
@@ -206,7 +171,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .stat-icon {
     font-size: 1.15rem;
-    color: var(--pos-accent);
+    color: var(--primary);
 }
 
 .stat-info {
@@ -216,7 +181,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .stat-label {
     font-size: 0.68rem;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     font-weight: 600;
@@ -225,38 +190,38 @@ body.pos-page:has(.pos-layout) .main-content {
 .stat-value {
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
 /* Products Section */
 .products-section {
-    background: var(--pos-panel);
+    background: var(--bg-sidebar);
     border-radius: 14px;
     padding: 14px 16px;
-    box-shadow: var(--pos-shadow);
-    border: 1px solid var(--pos-border);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
     flex-shrink: 0;
 }
 
 .products-section h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-heading);
     margin-top: 0;
     font-size: 1.18rem;
     font-weight: 700;
     margin-bottom: 14px;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
 .sales-history-section {
-    background: var(--pos-panel);
+    background: var(--bg-sidebar);
     border-radius: 14px;
     padding: 14px 16px;
-    box-shadow: var(--pos-shadow);
-    border: 1px solid var(--pos-border);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -289,9 +254,9 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .export-select {
-    background: var(--pos-surface);
-    color: var(--pos-text);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
     padding: 5px 10px;
     border-radius: 6px;
     outline: none;
@@ -306,7 +271,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .export-select:hover,
 .export-select:focus {
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
     box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
 }
 
@@ -319,12 +284,12 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .export-select option {
-    background: var(--pos-panel);
-    color: var(--pos-text);
+    background: var(--bg-sidebar);
+    color: var(--text-secondary);
 }
 
 .export-btn {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
     font-weight: 700;
     border: none;
@@ -342,7 +307,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .export-btn:hover {
-    background: var(--pos-accent-hover);
+    background: var(--primary-hover);
     transform: scale(1.06);
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
 }
@@ -352,11 +317,11 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .category-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-heading);
     font-size: 0.88rem;
     font-weight: 700;
-    color: var(--pos-text-muted);
-    border-bottom: 1px solid var(--pos-border);
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 5px;
     margin-bottom: 10px;
     text-transform: uppercase;
@@ -370,8 +335,8 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .product-card {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 12px 14px;
     display: flex;
@@ -398,7 +363,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .product-card:hover {
     transform: translateY(-2px) scale(1.01);
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
     box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.15);
 }
 
@@ -416,18 +381,18 @@ body.pos-page:has(.pos-layout) .main-content {
 .product-name {
     font-weight: 600;
     font-size: 0.95rem;
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .product-price {
-    color: var(--pos-accent);
+    color: var(--primary);
     font-weight: 700;
     font-size: 1.05rem;
     font-variant-numeric: tabular-nums;
 }
 
 .add-btn {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
     border: none;
     width: 34px;
@@ -445,7 +410,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .product-card:hover .add-btn {
-    background: var(--pos-accent-hover);
+    background: var(--primary-hover);
     transform: scale(1.08);
 }
 
@@ -470,13 +435,13 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .sales-list::-webkit-scrollbar-thumb {
-    background: var(--pos-border);
+    background: var(--border-color);
     border-radius: 4px;
 }
 
 .sale-item {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 10px 14px;
     display: flex;
@@ -486,7 +451,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .sale-item:hover {
-    background: var(--pos-surface-hover);
+    background: var(--bg-card-hover);
     border-color: rgba(56, 189, 248, 0.3);
     transform: translateY(-1px);
 }
@@ -496,7 +461,7 @@ body.pos-page:has(.pos-layout) .main-content {
     justify-content: space-between;
     align-items: center;
     font-size: 0.85rem;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
 }
 
 .sale-header-info {
@@ -508,7 +473,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .btn-edit-sale {
     background: transparent;
     border: none;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     cursor: pointer;
     font-size: 0.9rem;
     padding: 3px 6px;
@@ -520,7 +485,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .btn-edit-sale:hover {
-    color: var(--pos-accent);
+    color: var(--primary);
     background: rgba(56, 189, 248, 0.15);
     transform: scale(1.1);
 }
@@ -528,7 +493,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .sale-id {
     font-weight: 600;
     font-size: 0.9rem;
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .sale-body {
@@ -559,7 +524,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .sale-total {
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--pos-accent);
+    color: var(--primary);
     font-variant-numeric: tabular-nums;
 }
 
@@ -593,10 +558,10 @@ body.pos-page:has(.pos-layout) .main-content {
 
 /* Sidebar Cart */
 .pos-sidebar {
-    background: var(--pos-panel);
+    background: var(--bg-sidebar);
     border-radius: 14px;
-    box-shadow: var(--pos-shadow);
-    border: 1px solid var(--pos-border);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -613,7 +578,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .cart-header {
     padding: 13px 18px;
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -621,11 +586,11 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .cart-header h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-heading);
     margin: 0;
     font-size: 1.18rem;
     font-weight: 700;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 9px;
@@ -633,7 +598,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 #clear-cart-btn {
     background: transparent;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     border: none;
     cursor: pointer;
     font-size: 1.08rem;
@@ -641,7 +606,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 #clear-cart-btn:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
 }
 
 .cart-items {
@@ -659,7 +624,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .cart-items::-webkit-scrollbar-thumb {
-    background: var(--pos-border);
+    background: var(--border-color);
     border-radius: 4px;
 }
 
@@ -669,7 +634,7 @@ body.pos-page:has(.pos-layout) .main-content {
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     opacity: 0.5;
 }
 
@@ -692,8 +657,8 @@ body.pos-page:has(.pos-layout) .main-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     padding: 8px 12px;
     border-radius: 10px;
     animation: slideIn 0.3s ease;
@@ -720,12 +685,12 @@ body.pos-page:has(.pos-layout) .main-content {
 .cart-item-name {
     font-weight: 600;
     font-size: 0.94rem;
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .cart-item-price {
     font-size: 0.88rem;
-    color: var(--pos-accent);
+    color: var(--primary);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -735,7 +700,7 @@ body.pos-page:has(.pos-layout) .main-content {
     align-items: center;
     gap: 8px;
     background: rgba(12, 18, 34, 0.6);
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     border-radius: 20px;
     padding: 3px 6px;
 }
@@ -743,7 +708,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .qty-btn {
     background: transparent;
     border: none;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     width: 24px;
     height: 24px;
     border-radius: 50%;
@@ -769,7 +734,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .cart-footer {
     padding: 14px 18px;
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
     background: rgba(12, 18, 34, 0.65);
     backdrop-filter: blur(8px);
     flex-shrink: 0;
@@ -782,13 +747,13 @@ body.pos-page:has(.pos-layout) .main-content {
     font-size: 1.08rem;
     font-weight: 700;
     margin-bottom: 11px;
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 #cart-total-display {
-    color: var(--pos-accent);
+    color: var(--primary);
     font-size: 1.5rem;
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-heading);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
@@ -809,8 +774,8 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .option-content {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 9px;
     padding: 7px 5px;
     display: flex;
@@ -818,12 +783,12 @@ body.pos-page:has(.pos-layout) .main-content {
     align-items: center;
     gap: 3px;
     transition: all 0.2s ease;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
 }
 
 .payment-option:hover .option-content {
     border-color: rgba(56, 189, 248, 0.4);
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .option-content i {
@@ -837,15 +802,15 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .payment-option input:checked+.option-content {
     background: rgba(56, 189, 248, 0.12);
-    border-color: var(--pos-accent);
-    color: var(--pos-accent);
+    border-color: var(--primary);
+    color: var(--primary);
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
 }
 
 .checkout-btn {
     width: 100%;
     padding: 12px 16px;
-    background: linear-gradient(135deg, var(--pos-checkout) 0%, var(--pos-checkout-hover) 100%);
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-hover) 100%);
     color: white;
     border: none;
     border-radius: 11px;
@@ -856,7 +821,7 @@ body.pos-page:has(.pos-layout) .main-content {
     justify-content: space-between;
     align-items: center;
     transition: all 0.25s ease;
-    box-shadow: var(--pos-checkout-glow);
+    box-shadow: var(--glow-secondary);
 }
 
 .checkout-btn:hover:not(:disabled) {
@@ -870,9 +835,9 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .checkout-btn:disabled {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
     cursor: not-allowed;
     box-shadow: none;
     transform: none;
@@ -889,9 +854,9 @@ body.pos-page:has(.pos-layout) .main-content {
     bottom: 30px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: var(--pos-panel);
-    border: 1px solid var(--pos-accent);
-    color: var(--pos-text);
+    background: var(--bg-sidebar);
+    border: 1px solid var(--primary);
+    color: var(--text-secondary);
     padding: 12px 24px;
     border-radius: 30px;
     display: flex;
@@ -909,7 +874,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .pos-toast i {
-    color: var(--pos-accent);
+    color: var(--primary);
     font-size: 1.2rem;
 }
 
@@ -949,8 +914,8 @@ body.pos-page:has(.pos-layout) .main-content {
 /* Stock Management Button in POS Header */
 .stock-manage-btn {
     background: rgba(255, 255, 255, 0.05);
-    color: var(--pos-text);
-    border: 1px solid var(--pos-border);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
     padding: 10px 18px;
     border-radius: 12px;
     cursor: pointer;
@@ -964,8 +929,8 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .stock-manage-btn:hover {
-    background: var(--pos-accent);
-    border-color: var(--pos-accent);
+    background: var(--primary);
+    border-color: var(--primary);
     color: #0c1222;
     box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
 }
@@ -1028,27 +993,27 @@ body.pos-page:has(.pos-layout) .main-content {
 
 /* Stock Management Modal */
 #stock-modal .modal-card {
-    background: var(--pos-panel);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text);
-    box-shadow: var(--pos-shadow);
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-xl);
 }
 
 #stock-modal .modal-header {
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
 }
 
 #stock-modal .modal-close {
     background: transparent;
     border: none;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     font-size: 1.5rem;
     cursor: pointer;
     transition: color 0.2s;
 }
 
 #stock-modal .modal-close:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
 }
 
 .stock-search-bar {
@@ -1061,16 +1026,16 @@ body.pos-page:has(.pos-layout) .main-content {
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
 }
 
 .stock-search-bar input {
     width: 100%;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 12px 15px 12px 45px;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-family: inherit;
     font-size: 0.95rem;
     outline: none;
@@ -1078,14 +1043,14 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .stock-search-bar input:focus {
-    border-color: var(--pos-secondary);
+    border-color: var(--primary);
 }
 
 .stock-table-container {
     max-height: 450px;
     overflow-y: auto;
     border-radius: 8px;
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
 }
 
 .stock-table-container::-webkit-scrollbar {
@@ -1093,7 +1058,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .stock-table-container::-webkit-scrollbar-thumb {
-    background: var(--pos-border);
+    background: var(--border-color);
     border-radius: 4px;
 }
 
@@ -1106,18 +1071,18 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .stock-table th {
     background: rgba(0, 0, 0, 0.25);
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     font-weight: 600;
     padding: 12px 15px;
     position: sticky;
     top: 0;
     z-index: 1;
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .stock-table td {
     padding: 12px 15px;
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
 }
 
@@ -1127,7 +1092,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .badge-category {
     background: rgba(255, 255, 255, 0.05);
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     padding: 3px 8px;
     border-radius: 6px;
     font-size: 0.8rem;
@@ -1140,7 +1105,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .stock-qty-val {
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .stock-status-badge {
@@ -1178,10 +1143,10 @@ body.pos-page:has(.pos-layout) .main-content {
     width: 60px;
     text-align: center;
     background: rgba(0, 0, 0, 0.25);
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     border-radius: 6px;
     padding: 6px 4px;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-family: inherit;
     font-weight: 700;
     font-size: 0.95rem;
@@ -1198,8 +1163,8 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .qty-change-btn {
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
     width: 28px;
     height: 28px;
     border-radius: 6px;
@@ -1213,21 +1178,21 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .qty-change-btn:hover {
-    background: var(--pos-border);
+    background: var(--border-color);
 }
 
 .qty-change-btn.minus:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
     border-color: rgba(239, 68, 68, 0.3);
 }
 
 .qty-change-btn.plus:hover {
-    color: var(--pos-primary);
+    color: var(--primary);
     border-color: rgba(16, 185, 129, 0.3);
 }
 
 .save-stock-btn {
-    background: var(--pos-primary);
+    background: var(--primary);
     color: white;
     border: none;
     width: 32px;
@@ -1242,7 +1207,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .save-stock-btn:hover {
-    background: var(--pos-primary-hover);
+    background: var(--primary-hover);
 }
 
 /* =========================================================================
@@ -1259,11 +1224,11 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .pos-stock-main {
-    background: var(--pos-panel);
+    background: var(--bg-sidebar);
     border-radius: 16px;
     padding: 25px;
-    box-shadow: var(--pos-shadow);
-    border: 1px solid var(--pos-border);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     gap: 25px;
@@ -1275,7 +1240,7 @@ body.pos-page:has(.pos-layout) .main-content {
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 20px;
 }
 
@@ -1287,9 +1252,9 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .category-tabs .tab-btn {
-    background: var(--pos-surface);
-    color: var(--pos-text-muted);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
     padding: 8px 16px;
     border-radius: 8px;
     cursor: pointer;
@@ -1300,14 +1265,14 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .category-tabs .tab-btn:hover {
-    background: var(--pos-surface-hover);
-    color: var(--pos-text);
+    background: var(--bg-card-hover);
+    color: var(--text-secondary);
     border-color: rgba(56, 189, 248, 0.4);
 }
 
 .category-tabs .tab-btn.active {
-    background: var(--pos-accent);
-    border-color: var(--pos-accent);
+    background: var(--primary);
+    border-color: var(--primary);
     color: #0c1222;
     font-weight: 700;
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
@@ -1322,8 +1287,8 @@ body.pos-page:has(.pos-layout) .main-content {
 
 /* Stock Cards */
 .stock-card-item {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 14px;
     padding: 20px;
     display: flex;
@@ -1361,25 +1326,25 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .stock-card-category {
     background: rgba(12, 18, 34, 0.5);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text-muted);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
     padding: 3px 8px;
     border-radius: 6px;
     font-weight: 500;
 }
 
 .stock-card-price {
-    color: var(--pos-accent);
+    color: var(--primary);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
 .stock-card-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-heading);
     margin: 0;
     font-size: 1.15rem;
     font-weight: 700;
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .stock-card-status {
@@ -1389,16 +1354,16 @@ body.pos-page:has(.pos-layout) .main-content {
     background: rgba(12, 18, 34, 0.5);
     padding: 10px 15px;
     border-radius: 10px;
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
 }
 
 .stock-current-qty {
     font-size: 0.9rem;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
 }
 
 .stock-current-qty strong {
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-size: 1.05rem;
     margin-left: 3px;
 }
@@ -1415,7 +1380,7 @@ body.pos-page:has(.pos-layout) .main-content {
     align-items: center;
     background: rgba(0, 0, 0, 0.2);
     border-radius: 8px;
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     padding: 2px;
     width: 100%;
 }
@@ -1423,7 +1388,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .stock-qty-adjust .adjust-btn {
     background: transparent;
     border: none;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     width: 32px;
     height: 32px;
     cursor: pointer;
@@ -1438,17 +1403,17 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .stock-qty-adjust .adjust-btn:hover {
     background: rgba(255, 255, 255, 0.05);
-    color: var(--pos-text);
+    color: var(--text-secondary);
 }
 
 .stock-qty-adjust .adjust-btn.adjust-btn.minus-ten:hover,
 .stock-qty-adjust .adjust-btn.adjust-btn.minus-one:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
 }
 
 .stock-qty-adjust .adjust-btn.adjust-btn.plus-ten:hover,
 .stock-qty-adjust .adjust-btn.adjust-btn.plus-one:hover {
-    color: var(--pos-primary);
+    color: var(--primary);
 }
 
 .stock-qty-input {
@@ -1456,7 +1421,7 @@ body.pos-page:has(.pos-layout) .main-content {
     min-width: 0;
     border: none;
     background: transparent;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-family: inherit;
     font-weight: 700;
     text-align: center;
@@ -1475,7 +1440,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .stock-save-btn {
     width: 100%;
     padding: 10px;
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
     border: none;
     border-radius: 8px;
@@ -1491,13 +1456,13 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .stock-save-btn:hover:not(:disabled) {
-    background: var(--pos-accent-hover);
+    background: var(--primary-hover);
     box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
 }
 
 .stock-save-btn:disabled {
-    background: var(--pos-border);
-    color: var(--pos-text-muted);
+    background: var(--border-color);
+    color: var(--text-muted);
     cursor: not-allowed;
 }
 
@@ -1518,7 +1483,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 /* Add Product Button */
 .add-product-btn {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
     border: none;
     border-radius: 8px;
@@ -1535,7 +1500,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .add-product-btn:hover {
-    background: var(--pos-accent-hover);
+    background: var(--primary-hover);
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(56, 189, 248, 0.35);
 }
@@ -1556,16 +1521,16 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .delete-product-btn:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
     background: rgba(248, 113, 113, 0.15);
     transform: scale(1.1);
 }
 
 /* Form Inputs inside Modal */
 .form-control {
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
     padding: 10px 14px;
     border-radius: 8px;
     font-family: inherit;
@@ -1574,7 +1539,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .form-control:focus {
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
 }
 
@@ -1601,8 +1566,8 @@ body.pos-page:has(.pos-layout) .main-content {
 /* Bouton "Enregistrer tout" dans la barre d'outils */
 .save-all-stocks-btn {
     background: rgba(56, 189, 248, 0.1);
-    color: var(--pos-text-muted);
-    border: 1px solid var(--pos-border);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 10px 18px;
     font-weight: 700;
@@ -1617,23 +1582,23 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .save-all-stocks-btn.active-changes {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
     cursor: pointer;
     opacity: 1;
     box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
 }
 
 .save-all-stocks-btn.active-changes:hover {
-    background: var(--pos-accent-hover);
+    background: var(--primary-hover);
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(56, 189, 248, 0.45);
 }
 
 .save-all-badge {
     background: #0c1222;
-    color: var(--pos-accent);
+    color: var(--primary);
     font-size: 0.75rem;
     font-weight: 800;
     padding: 2px 7px;
@@ -1646,7 +1611,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 /* Tag et surbrillance sur les cartes modifiées */
 .stock-card-item.has-changes {
-    border-color: var(--pos-accent) !important;
+    border-color: var(--primary) !important;
     box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
 }
 
@@ -1706,7 +1671,7 @@ body.pos-page:has(.pos-layout) .main-content {
     display: flex;
     align-items: center;
     gap: 12px;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-size: 0.95rem;
 }
 
@@ -1715,7 +1680,7 @@ body.pos-page:has(.pos-layout) .main-content {
     height: 36px;
     border-radius: 10px;
     background: rgba(56, 189, 248, 0.2);
-    color: var(--pos-accent);
+    color: var(--primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1736,8 +1701,8 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .btn-floating-cancel {
     background: rgba(255, 255, 255, 0.05);
-    color: var(--pos-text-muted);
-    border: 1px solid var(--pos-border);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
     padding: 8px 15px;
     border-radius: 8px;
     cursor: pointer;
@@ -1757,7 +1722,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .btn-floating-save {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
     border: none;
     padding: 8px 18px;
@@ -1774,7 +1739,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .btn-floating-save:hover:not(:disabled) {
-    background: var(--pos-accent-hover);
+    background: var(--primary-hover);
     box-shadow: 0 6px 16px rgba(56, 189, 248, 0.45);
     transform: translateY(-1px);
 }
@@ -1804,17 +1769,17 @@ body.pos-page:has(.pos-layout) .main-content {
    Modal Modification de Vente
    ========================================================================== */
 .edit-sale-modal-card {
-    background: var(--pos-panel) !important;
-    border: 1px solid var(--pos-border) !important;
-    color: var(--pos-text) !important;
-    box-shadow: var(--pos-shadow) !important;
+    background: var(--bg-sidebar) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-secondary) !important;
+    box-shadow: var(--shadow-xl) !important;
     max-width: 620px !important;
     width: 95% !important;
     border-radius: 16px !important;
 }
 
 .edit-sale-modal-card .modal-header {
-    border-bottom: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--border-color);
     padding: 18px 24px;
     display: flex;
     justify-content: space-between;
@@ -1824,21 +1789,21 @@ body.pos-page:has(.pos-layout) .main-content {
 .edit-sale-modal-card .modal-header h3 {
     margin: 0;
     font-size: 1.25rem;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
 .edit-sale-modal-card .modal-header h3 span {
-    color: var(--pos-accent);
+    color: var(--primary);
     font-weight: 700;
 }
 
 .edit-sale-modal-card .modal-close {
     background: transparent;
     border: none;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     font-size: 1.6rem;
     cursor: pointer;
     transition: color 0.2s;
@@ -1846,7 +1811,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .edit-sale-modal-card .modal-close:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
 }
 
 .edit-sale-modal-card .modal-body {
@@ -1867,7 +1832,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .edit-section-label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     display: flex;
@@ -1897,9 +1862,9 @@ body.pos-page:has(.pos-layout) .main-content {
     gap: 8px;
     padding: 10px;
     border-radius: 10px;
-    background: var(--pos-surface);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
     font-weight: 600;
     font-size: 0.9rem;
     transition: all 0.2s ease;
@@ -1907,13 +1872,13 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .edit-payment-opt input:checked + .opt-box {
     background: rgba(56, 189, 248, 0.15);
-    border-color: var(--pos-accent);
-    color: var(--pos-accent);
+    border-color: var(--primary);
+    color: var(--primary);
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
 .edit-payment-opt:hover .opt-box {
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
 }
 
 /* Liste des articles dans le modal */
@@ -1924,7 +1889,7 @@ body.pos-page:has(.pos-layout) .main-content {
     max-height: 220px;
     overflow-y: auto;
     background: rgba(12, 18, 34, 0.6);
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 10px;
 }
@@ -1934,15 +1899,15 @@ body.pos-page:has(.pos-layout) .main-content {
     justify-content: space-between;
     align-items: center;
     padding: 8px 12px;
-    background: var(--pos-surface);
+    background: var(--bg-card);
     border-radius: 8px;
-    border: 1px solid var(--pos-border);
+    border: 1px solid var(--border-color);
     gap: 10px;
     transition: all 0.2s ease;
 }
 
 .edit-sale-item-row:hover {
-    background: var(--pos-surface-hover);
+    background: var(--bg-card-hover);
     border-color: rgba(56, 189, 248, 0.3);
 }
 
@@ -1956,7 +1921,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .edit-item-name {
     font-weight: 600;
     font-size: 0.95rem;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1964,7 +1929,7 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .edit-item-price {
     font-size: 0.8rem;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
 }
 
 .edit-item-controls {
@@ -1975,8 +1940,8 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .edit-qty-btn {
     background: rgba(12, 18, 34, 0.5);
-    border: 1px solid var(--pos-border);
-    color: var(--pos-text);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
     width: 28px;
     height: 28px;
     border-radius: 6px;
@@ -1989,9 +1954,9 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .edit-qty-btn:hover {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
-    border-color: var(--pos-accent);
+    border-color: var(--primary);
 }
 
 .edit-qty-val {
@@ -1999,14 +1964,14 @@ body.pos-page:has(.pos-layout) .main-content {
     font-size: 0.95rem;
     min-width: 22px;
     text-align: center;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
 .edit-item-subtotal {
     font-weight: 700;
     font-size: 0.95rem;
-    color: var(--pos-accent);
+    color: var(--primary);
     min-width: 65px;
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -2015,7 +1980,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .edit-remove-btn {
     background: transparent;
     border: none;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
     cursor: pointer;
     font-size: 0.9rem;
     padding: 6px;
@@ -2024,19 +1989,19 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .edit-remove-btn:hover {
-    color: var(--pos-danger);
+    color: var(--danger);
     background: rgba(248, 113, 113, 0.15);
 }
 
 .edit-empty-items {
     text-align: center;
     padding: 25px;
-    color: var(--pos-text-muted);
+    color: var(--text-muted);
 }
 
 .edit-empty-items i {
     font-size: 1.8rem;
-    color: var(--pos-warning);
+    color: var(--warning);
     margin-bottom: 8px;
     display: block;
 }
@@ -2050,9 +2015,9 @@ body.pos-page:has(.pos-layout) .main-content {
 
 .edit-select-product {
     flex: 1;
-    background: var(--pos-surface) !important;
-    border: 1px solid var(--pos-border) !important;
-    color: var(--pos-text) !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-secondary) !important;
     border-radius: 8px !important;
     padding: 9px 12px !important;
     font-size: 0.9rem !important;
@@ -2060,19 +2025,19 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .edit-select-product:focus {
-    border-color: var(--pos-accent) !important;
+    border-color: var(--primary) !important;
 }
 
 .edit-select-product option,
 .edit-select-product optgroup {
-    background: var(--pos-panel);
-    color: var(--pos-text);
+    background: var(--bg-sidebar);
+    color: var(--text-secondary);
 }
 
 .btn-add-missing-item {
     background: rgba(56, 189, 248, 0.15);
-    border: 1px solid var(--pos-accent);
-    color: var(--pos-accent);
+    border: 1px solid var(--primary);
+    color: var(--primary);
     padding: 9px 16px;
     border-radius: 8px;
     cursor: pointer;
@@ -2086,7 +2051,7 @@ body.pos-page:has(.pos-layout) .main-content {
 }
 
 .btn-add-missing-item:hover {
-    background: var(--pos-accent);
+    background: var(--primary);
     color: #0c1222;
 }
 
@@ -2099,7 +2064,7 @@ body.pos-page:has(.pos-layout) .main-content {
     border: 1px solid rgba(56, 189, 248, 0.25);
     padding: 12px 18px;
     border-radius: 10px;
-    color: var(--pos-text);
+    color: var(--text-secondary);
     font-size: 1rem;
     font-weight: 600;
 }
@@ -2107,7 +2072,7 @@ body.pos-page:has(.pos-layout) .main-content {
 .edit-total-amount {
     font-size: 1.3rem;
     font-weight: 800;
-    color: var(--pos-accent);
+    color: var(--primary);
     font-variant-numeric: tabular-nums;
 }
 
@@ -2115,17 +2080,17 @@ body.pos-page:has(.pos-layout) .main-content {
    Intégration du Header Global pour les pages POS (Midnight Indigo)
    ========================================================================== */
 body.pos-page .app-header {
-    background: var(--pos-panel) !important;
-    border-bottom: 1px solid var(--pos-border) !important;
+    background: var(--bg-sidebar) !important;
+    border-bottom: 1px solid var(--border-color) !important;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
 }
 
 body.pos-page .app-logo {
-    color: var(--pos-text) !important;
+    color: var(--text-secondary) !important;
 }
 
 body.pos-page .app-logo .logo-icon {
-    color: var(--pos-accent) !important;
+    color: var(--primary) !important;
 }
 
 body.pos-page .app-logo .logo-text {
@@ -2138,38 +2103,38 @@ body.pos-page .app-logo .logo-text .logo-title-main {
 
 body.pos-page .app-logo .logo-text .logo-title-sub,
 body.pos-page .app-logo .logo-text span:last-child {
-    color: var(--pos-accent) !important;
+    color: var(--primary) !important;
 }
 
 body.pos-page .user-name {
-    color: var(--pos-text) !important;
+    color: var(--text-secondary) !important;
 }
 
 body.pos-page .user-profile .btn-secondary {
-    background: var(--pos-surface) !important;
-    border: 1px solid var(--pos-border) !important;
-    color: var(--pos-text) !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-secondary) !important;
     box-shadow: none !important;
     transition: all 0.2s ease !important;
 }
 
 body.pos-page .user-profile .btn-secondary:hover {
-    background: var(--pos-surface-hover) !important;
-    border-color: var(--pos-accent) !important;
-    color: var(--pos-accent) !important;
+    background: var(--bg-card-hover) !important;
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
     transform: translateY(-1px) !important;
 }
 
 body.pos-page .user-profile .btn-primary {
-    background: var(--pos-checkout) !important;
-    border-color: var(--pos-checkout) !important;
+    background: var(--secondary) !important;
+    border-color: var(--secondary) !important;
     color: #ffffff !important;
     box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35) !important;
     transition: all 0.2s ease !important;
 }
 
 body.pos-page .user-profile .btn-primary:hover {
-    background: var(--pos-checkout-hover) !important;
+    background: var(--secondary-hover) !important;
     box-shadow: 0 4px 16px rgba(99, 102, 241, 0.5) !important;
     transform: translateY(-1px) !important;
 }
@@ -2188,15 +2153,15 @@ body.pos-page .user-profile .btn-success:hover {
 }
 
 body.pos-page .user-profile .logout-btn {
-    background: var(--pos-surface) !important;
-    border: 1px solid var(--pos-border) !important;
-    color: var(--pos-text-muted) !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-muted) !important;
     transition: all 0.2s ease !important;
 }
 
 body.pos-page .user-profile .logout-btn:hover {
     background: rgba(248, 113, 113, 0.15) !important;
-    color: var(--pos-danger) !important;
-    border-color: var(--pos-danger) !important;
+    color: var(--danger) !important;
+    border-color: var(--danger) !important;
     transform: scale(1.05) !important;
 }

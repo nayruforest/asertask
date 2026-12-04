@@ -2,62 +2,7 @@
  * ASERTASK - THEME MIDNIGHT INDIGO (COHÉRENT AVEC LE POINT DE VENTE)
  * ----------------------------------------------------------------------------- */
 
-:root {
-    /* Color Palette - Midnight Indigo */
-    --bg-main: #0c1222;
-    --bg-sidebar: #161f33;
-    --bg-card: #1c2742;
-    --border-color: #2a3654;
-    --border-hover: #3b4b73;
-
-    /* Typography Colors */
-    --text-primary: #ffffff;
-    --text-secondary: #e8ecf4;
-    --text-muted: #7b8db0;
-
-    /* Accent & Interactive Colors */
-    --primary: #38bdf8;
-    --primary-hover: #0ea5e9;
-    --primary-light: rgba(56, 189, 248, 0.12);
-
-    --secondary: #6366f1;
-    --secondary-hover: #4f46e5;
-    --secondary-light: rgba(99, 102, 241, 0.12);
-
-    /* Semantic Status Colors (Midnight Indigo Dark Mode) */
-    --status-todo-bg: rgba(251, 191, 36, 0.15);
-    --status-todo-text: #fcd34d;
-    --status-todo-border: rgba(251, 191, 36, 0.3);
-
-    --status-doing-bg: rgba(56, 189, 248, 0.15);
-    --status-doing-text: #38bdf8;
-    --status-doing-border: rgba(56, 189, 248, 0.3);
-
-    --status-done-bg: rgba(52, 211, 153, 0.15);
-    --status-done-text: #34d399;
-    --status-done-border: rgba(52, 211, 153, 0.3);
-
-    --danger-bg: rgba(248, 113, 113, 0.15);
-    --danger-text: #f87171;
-    --danger-border: rgba(248, 113, 113, 0.3);
-
-    /* Font Families */
-    --font-heading: 'Outfit', 'Inter', system-ui, sans-serif;
-    --font-body: 'Inter', system-ui, sans-serif;
-
-    /* Radius & Spacing */
-    --sidebar-width: 320px;
-    --header-height: 70px;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 20px;
-
-    /* Shadows */
-    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.5), 0 6px 16px -4px rgba(0, 0, 0, 0.3);
-    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* Les variables de thème sont définies dans css/tokens.css (chargé avant ce fichier). */
 
 /* Base Reset */
 * {

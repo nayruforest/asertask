@@ -1,0 +1,182 @@
+/* -----------------------------------------------------------------------------
+ * ASERTASK - DESIGN TOKENS (SOURCE UNIQUE)
+ * Couleurs, typographie, espacements, rayons et ombres partagés par
+ * style.css, pos.css et pos_report.css. Chargé dans layout.php avant style.css.
+ * Ne pas redéfinir ces variables ailleurs : modifier ce fichier.
+ * ----------------------------------------------------------------------------- */
+
+:root {
+    /* =========================================================================
+     * THÈME APPLICATION : MIDNIGHT INDIGO (sombre)
+     * ========================================================================= */
+
+    /* Surfaces */
+    --bg-main: #0c1222;
+    --bg-sidebar: #161f33;
+    --bg-card: #1c2742;
+    --bg-card-hover: #223050;
+
+    /* Bordures */
+    --border-color: #2a3654;
+    --border-hover: #3b4b73;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+
+    /* Texte */
+    --text-primary: #ffffff;
+    --text-secondary: #e8ecf4;
+    --text-muted: #7b8db0;
+
+    /* Accents */
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --primary-light: rgba(56, 189, 248, 0.12);
+
+    --secondary: #6366f1;
+    --secondary-hover: #4f46e5;
+    --secondary-light: rgba(99, 102, 241, 0.12);
+
+    /* Sémantiques (couleurs pleines) */
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+
+    /* Statuts (fond / texte / bordure) */
+    --status-todo-bg: rgba(251, 191, 36, 0.15);
+    --status-todo-text: #fcd34d;
+    --status-todo-border: rgba(251, 191, 36, 0.3);
+
+    --status-doing-bg: rgba(56, 189, 248, 0.15);
+    --status-doing-text: #38bdf8;
+    --status-doing-border: rgba(56, 189, 248, 0.3);
+
+    --status-done-bg: rgba(52, 211, 153, 0.15);
+    --status-done-text: #34d399;
+    --status-done-border: rgba(52, 211, 153, 0.3);
+
+    --danger-bg: rgba(248, 113, 113, 0.15);
+    --danger-text: #f87171;
+    --danger-border: rgba(248, 113, 113, 0.3);
+
+    /* =========================================================================
+     * TYPOGRAPHIE
+     * ========================================================================= */
+    --font-heading: 'Outfit', 'Inter', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: monospace;
+    --font-report: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+
+    /* =========================================================================
+     * ESPACEMENTS & DIMENSIONS
+     * ========================================================================= */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-8: 3rem;
+
+    --sidebar-width: 320px;
+    --header-height: 70px;
+
+    /* =========================================================================
+     * RAYONS
+     * ========================================================================= */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+    /* =========================================================================
+     * OMBRES & EFFETS
+     * ========================================================================= */
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.5), 0 6px 16px -4px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 10px 25px -3px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
+    --glow-primary: 0 0 20px rgba(56, 189, 248, 0.2);
+    --glow-secondary: 0 4px 18px rgba(99, 102, 241, 0.4);
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* =========================================================================
+     * RAPPORT D'INVENTAIRE (thème clair « tableur », écran + impression)
+     * ========================================================================= */
+
+    /* Marque (vert tableur) */
+    --report-brand: #107c41;
+    --report-brand-border: #0e6c38;
+    --report-brand-dark: #0d6535;
+    --report-on-brand: #ffffff;
+
+    /* Surfaces */
+    --report-page-bg: #f0f2f5;
+    --report-surface: #ffffff;
+    --report-surface-alt: #f8fafc;
+    --report-surface-muted: #f9fafb;
+    --report-surface-soft: #fafafa;
+    --report-surface-faint: #fcfcfc;
+    --report-surface-total: #f1f5f9;
+
+    /* Texte */
+    --report-text: #1f2937;
+    --report-text-strong: #111827;
+    --report-text-heading: #0f172a;
+    --report-text-secondary: #4b5563;
+    --report-text-muted: #6b7280;
+    --report-text-subtle: #9ca3af;
+    --report-text-slate: #334155;
+    --report-text-slate-muted: #475569;
+    --report-text-slate-soft: #64748b;
+    --report-text-slate-faint: #94a3b8;
+
+    /* Bordures */
+    --report-border: #e5e7eb;
+    --report-border-input: #d1d5db;
+    --report-border-slate: #e2e8f0;
+    --report-border-slate-strong: #cbd5e1;
+    --report-border-sheet: #dcdfe4;
+    --report-border-grid: #d4d4d4;
+    --report-border-cell: #dcdcdc;
+
+    /* Sémantiques */
+    --report-info: #2563eb;
+    --report-warning: #f59e0b;
+    --report-purple: #8b5cf6;
+    --report-purple-strong: #9333ea;
+    --report-success-icon: #16a34a;
+    --report-success-bg: #e8f5e9;
+    --report-success-text: #1b5e20;
+    --report-success-soft-bg: #dcfce7;
+    --report-success-soft-text: #166534;
+    --report-danger-bg: #fee2e2;
+    --report-danger-text: #991b1b;
+    --report-warning-bg: #fef3c7;
+    --report-warning-text: #92400e;
+    --report-category-bg: #e8f4ec;
+    --report-category-text: #14532d;
+    --report-category-border: #bbf7d0;
+
+    /* Superpositions sur la barre verte */
+    --report-white-a08: rgba(255, 255, 255, 0.08);
+    --report-white-a12: rgba(255, 255, 255, 0.12);
+    --report-white-a15: rgba(255, 255, 255, 0.15);
+    --report-white-a18: rgba(255, 255, 255, 0.18);
+    --report-white-a25: rgba(255, 255, 255, 0.25);
+    --report-white-a28: rgba(255, 255, 255, 0.28);
+    --report-white-a30: rgba(255, 255, 255, 0.3);
+    --report-white-a32: rgba(255, 255, 255, 0.32);
+    --report-white-a85: rgba(255, 255, 255, 0.85);
+    --report-black-a06: rgba(0, 0, 0, 0.06);
+    --report-black-a08: rgba(0, 0, 0, 0.08);
+    --report-black-a10: rgba(0, 0, 0, 0.1);
+    --report-black-a15: rgba(0, 0, 0, 0.15);
+    --report-black-a20: rgba(0, 0, 0, 0.2);
+
+    /* Impression (noir et blanc contrasté) */
+    --report-print-ink: #000000;
+    --report-print-border: #777777;
+    --report-print-border-strong: #555555;
+    --report-print-border-header: #333333;
+    --report-print-category-bg: #e2f0d9;
+    --report-print-total-bg: #e9ecef;
+}
