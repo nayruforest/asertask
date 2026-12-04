@@ -224,13 +224,13 @@
                                 <?php endif; ?>
 
                                 <?php if (!empty($task['remark'])): ?>
-                                    <p class="task-remark" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px dashed #cbd5e1;">
+                                    <p class="task-remark" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px dashed var(--border-color);">
                                         <i class="fa-solid fa-comment-dots"></i> <strong>Remarque :</strong> <?= nl2br(htmlspecialchars($task['remark'])) ?>
                                     </p>
                                 <?php endif; ?>
 
                                 <?php if ($_SESSION['user_role_id'] <= 1 && !empty($task['admin_remark'])): ?>
-                                    <p class="task-admin-remark" style="font-size: 0.9rem; color: #991b1b; margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px solid #fecaca; background: #fff5f5; padding-top: 0.25rem; padding-bottom: 0.25rem;">
+                                    <p class="task-admin-remark" style="font-size: 0.9rem; color: #f87171; margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); padding-top: 0.25rem; padding-bottom: 0.25rem;">
                                         <i class="fa-solid fa-user-shield"></i> <strong>Remarque Admin :</strong> <?= nl2br(htmlspecialchars($task['admin_remark'])) ?>
                                     </p>
                                 <?php endif; ?>
@@ -301,14 +301,14 @@
                                                     <p class="task-description"><?= nl2br(htmlspecialchars($subtask['description'])) ?></p>
                                                 <?php endif; ?>
 
-                                                <?php if (!empty($subtask['remark'])): ?>
-                                                    <p class="task-remark" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px dashed #cbd5e1;">
+                                                 <?php if (!empty($subtask['remark'])): ?>
+                                                    <p class="task-remark" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px dashed var(--border-color);">
                                                         <i class="fa-solid fa-comment-dots"></i> <strong>Remarque :</strong> <?= nl2br(htmlspecialchars($subtask['remark'])) ?>
                                                     </p>
                                                 <?php endif; ?>
 
                                                 <?php if ($_SESSION['user_role_id'] <= 1 && !empty($subtask['admin_remark'])): ?>
-                                                    <p class="task-admin-remark" style="font-size: 0.85rem; color: #991b1b; margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px solid #fecaca; background: #fff5f5; padding-top: 0.25rem; padding-bottom: 0.25rem;">
+                                                    <p class="task-admin-remark" style="font-size: 0.85rem; color: #f87171; margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); padding-top: 0.25rem; padding-bottom: 0.25rem;">
                                                         <i class="fa-solid fa-user-shield"></i> <strong>Remarque Admin :</strong> <?= nl2br(htmlspecialchars($subtask['admin_remark'])) ?>
                                                     </p>
                                                 <?php endif; ?>
@@ -467,8 +467,8 @@
 
                 <?php if ($_SESSION['user_role_id'] <= 1): ?>
                 <div class="form-group" id="admin-remark-group">
-                    <label for="task_admin_remark" style="color: #991b1b;"><i class="fa-solid fa-user-shield"></i> Remarque Administrateur (Privé)</label>
-                    <textarea id="task_admin_remark" name="admin_remark" rows="2" placeholder="Note confidentielle visible uniquement par les administrateurs..." style="border-color: var(--danger-border); background-color: #fff8f8;"></textarea>
+                    <label for="task_admin_remark" style="color: #f87171;"><i class="fa-solid fa-user-shield"></i> Remarque Administrateur (Privé)</label>
+                    <textarea id="task_admin_remark" name="admin_remark" rows="2" placeholder="Note confidentielle visible uniquement par les administrateurs..." style="border-color: var(--danger-border); background-color: rgba(248, 113, 113, 0.08);"></textarea>
                 </div>
                 <?php endif; ?>
 
@@ -667,7 +667,7 @@
                                     </td>
                                     <td>
                                         <?php $canEditTargetPole = ($_SESSION['user_role_id'] === 0) || ($_SESSION['user_role_id'] === 1 && !$isTargetDev); ?>
-                                        <select class="user-pole-select" onchange="updateUserPole(<?= $user['id'] ?>, this.value)" <?= !$canEditTargetPole ? 'disabled title="Compte protégé"' : '' ?> style="padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: <?= !$canEditTargetPole ? '#f1f5f9' : '#fff' ?>; color: var(--text-primary); cursor: <?= !$canEditTargetPole ? 'not-allowed' : 'pointer' ?>; transition: var(--transition);">
+                                        <select class="user-pole-select" onchange="updateUserPole(<?= $user['id'] ?>, this.value)" <?= !$canEditTargetPole ? 'disabled title="Compte protégé"' : '' ?> style="padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: <?= !$canEditTargetPole ? '#161f33' : '#1c2742' ?>; color: var(--text-primary); cursor: <?= !$canEditTargetPole ? 'not-allowed' : 'pointer' ?>; transition: var(--transition);">
                                             <?php if ($_SESSION['user_role_id'] <= 1): ?>
                                                 <option value="">-- Aucun --</option>
                                                 <?php foreach ($allPoles as $pole): ?>

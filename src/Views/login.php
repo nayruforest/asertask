@@ -3,9 +3,12 @@
         <!-- Colonne de Gauche : Panneau Visuel -->
         <div class="login-visual-panel">
             <div class="visual-content">
+                <div class="login-brand-header">
+                    <img src="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>" alt="Logo ASER" class="login-brand-logo">
+                </div>
                 <h1>BIENVENUE</h1>
                 <h2>ASERTask</h2>
-                <p>Accédez à l'espace de gestion d'événements et de tâches de votre association.</p>
+                <p>Accédez à l'espace de gestion d'événements du bureau.</p>
             </div>
             <div class="visual-spheres">
                 <div class="sphere sphere-1"></div>
@@ -17,7 +20,7 @@
         <!-- Colonne de Droite : Formulaire de connexion -->
         <div class="login-form-panel">
             <h2>Connexion</h2>
-            <p class="subtitle">Accédez à l'espace de gestion de votre association.</p>
+            <p class="subtitle">Accédez à l'espace de gestion du bureau.</p>
             
             <!-- Boîte d'alerte pour les messages d'erreur -->
             <div id="login-alert" class="alert alert-danger hidden"></div>
@@ -55,17 +58,6 @@
                     <i class="fa-solid fa-right-to-bracket"></i>
                 </button>
             </form>
-
-            <!-- Accès au Point de Vente -->
-            <div class="pos-access-section" style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: center;">
-                <p class="demo-title" style="margin-bottom: 1rem; color: var(--text-muted);">
-                    <i class="fa-solid fa-cash-register"></i> Application Vente
-                </p>
-                <a href="index.php?route=pos" class="btn btn-block" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 12px; font-weight: 600; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px;">
-                    <span>Accéder au Point de Vente (POS)</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
 
 
             <!-- Décoration sphère en bas à droite -->

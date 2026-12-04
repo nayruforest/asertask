@@ -147,7 +147,7 @@ function updateSalesList(sales) {
     currentSales = sales || [];
     const salesList = document.getElementById('sales-list');
     if (!sales || sales.length === 0) {
-        salesList.innerHTML = '<p class="text-muted">Aucune vente récente.</p>';
+        salesList.innerHTML = '<p class="text-muted">Aucune vente enregistrée sur cette période.</p>';
         return;
     }
     
@@ -195,6 +195,39 @@ function updateSalesList(sales) {
     salesList.innerHTML = html;
 }
 
+// Filtrer l'historique des ventes selon la période et le type de paiement (sans rechargement de page)
+async function filterSalesHistory(period = null, paymentMethod = null) {
+    const periodSelect = document.getElementById('sales-period-select');
+    const paymentSelect = document.getElementById('sales-payment-select');
+    
+    const activePeriod = period !== null ? period : (periodSelect?.value || 'all');
+    const activePayment = paymentMethod !== null ? paymentMethod : (paymentSelect?.value || 'all');
+
+    const salesList = document.getElementById('sales-list');
+    if (!salesList) return;
+
+    // Feedback visuel pendant le chargement
+    salesList.style.opacity = '0.5';
+    salesList.style.pointerEvents = 'none';
+
+    try {
+        const response = await fetch(`index.php?route=api-pos-data&period=${encodeURIComponent(activePeriod)}&payment_method=${encodeURIComponent(activePayment)}`);
+        const data = await response.json();
+
+        if (data.success && Array.isArray(data.sales)) {
+            updateSalesList(data.sales);
+        } else {
+            salesList.innerHTML = '<p class="text-muted">Aucune vente enregistrée sur cette sélection.</p>';
+        }
+    } catch (err) {
+        console.error('Erreur filtrage ventes:', err);
+        showToast('Erreur lors du filtrage des ventes.', true);
+    } finally {
+        salesList.style.opacity = '1';
+        salesList.style.pointerEvents = 'auto';
+    }
+}
+
 // Fonction pour mettre à jour les statistiques
 function updateStats(stats) {
     if (stats) {
@@ -214,11 +247,15 @@ async function processCheckout() {
     
     const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+    const activePeriod = document.getElementById('sales-period-select')?.value || 'all';
+    const activePayment = document.getElementById('sales-payment-select')?.value || 'all';
     
     const payload = {
         items: cart,
         total_amount: totalAmount,
-        payment_method: paymentMethod
+        payment_method: paymentMethod,
+        period: activePeriod,
+        payment_filter: activePayment
     };
     
     try {
@@ -651,6 +688,8 @@ async function submitSaleUpdate() {
     saveBtn.disabled = true;
     btnText.textContent = "Enregistrement...";
 
+    const activePeriod = document.getElementById('sales-period-select')?.value || 'all';
+    const activePayment = document.getElementById('sales-payment-select')?.value || 'all';
     const payload = {
         sale_id: editingSale.id,
         payment_method: paymentMethod,
@@ -658,7 +697,9 @@ async function submitSaleUpdate() {
             id: item.product_id,
             quantity: item.quantity,
             unit_price: item.unit_price
-        }))
+        })),
+        period: activePeriod,
+        payment_filter: activePayment
     };
 
     try {
@@ -726,6 +767,22 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// Écouteurs directs sur les sélecteurs de filtre des ventes (période & type de paiement)
+document.addEventListener('DOMContentLoaded', () => {
+    const periodSelect = document.getElementById('sales-period-select');
+    if (periodSelect) {
+        periodSelect.addEventListener('change', () => {
+            filterSalesHistory();
+        });
+    }
+    const paymentSelect = document.getElementById('sales-payment-select');
+    if (paymentSelect) {
+        paymentSelect.addEventListener('change', () => {
+            filterSalesHistory();
+        });
+    }
+});
+
 // Exposer explicitement toutes les fonctions au scope global window
 window.openEditSaleModal = openEditSaleModal;
 window.closeEditSaleModal = closeEditSaleModal;
@@ -738,4 +795,6 @@ window.addToCart = addToCart;
 window.updateQuantity = updateQuantity;
 window.clearCart = clearCart;
 window.processCheckout = processCheckout;
+window.filterSalesHistory = filterSalesHistory;
+window.updateSalesList = updateSalesList;
 

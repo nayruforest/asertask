@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
     
+    <!-- Favicon pour l'onglet Chrome et les navigateurs -->
+    <link rel="icon" type="image/png" href="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>">
+    <link rel="apple-touch-icon" href="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>">
+    <link rel="shortcut icon" type="image/png" href="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>">
+
     <!-- Polices Google : Inter et Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,25 +21,45 @@
     <!-- Feuille de style principale -->
     <link rel="stylesheet" href="css/style.css?v=<?= file_exists(__DIR__ . '/../../css/style.css') ? filemtime(__DIR__ . '/../../css/style.css') : time() ?>">
 </head>
-<body class="<?= in_array($viewName, ['login', 'change_password', 'forgot_password', 'reset_password']) ? 'login-page' : 'dashboard-page' ?>">
+<body class="<?= in_array($viewName, ['login', 'change_password', 'forgot_password', 'reset_password']) ? 'login-page' : ($viewName === 'pos_inventory_report' ? 'pos-report-page' : (in_array($viewName, ['pos', 'pos_stock']) ? 'pos-page' : 'dashboard-page')) ?>">
 
     <!-- Barre de Navigation Supérieure -->
-    <?php if (Src\Controllers\AuthController::isLoggedIn() && !in_array($viewName, ['change_password', 'forgot_password', 'reset_password'])): ?>
+    <?php if (Src\Controllers\AuthController::isLoggedIn() && !in_array($viewName, ['change_password', 'forgot_password', 'reset_password', 'pos_inventory_report'])): ?>
     <header class="app-header">
         <div class="header-container">
-            <a href="index.php?route=dashboard" class="app-logo">
-                <i class="fa-solid fa-calendar-check logo-icon"></i>
-                <span class="logo-text">ASER<span>Task</span></span>
+            <a href="<?= in_array($viewName, ['pos', 'pos_stock']) ? 'index.php?route=pos' : 'index.php?route=dashboard' ?>" class="app-logo">
+                <img src="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>" alt="Logo ASER" class="app-logo-img">
+                <?php if (in_array($viewName, ['pos', 'pos_stock'])): ?>
+                    <span class="logo-text"><span class="logo-title-main">Point de Vente</span> <span class="logo-title-sub">ASER</span></span>
+                <?php else: ?>
+                    <span class="logo-text">ASER<span>Task</span></span>
+                <?php endif; ?>
             </a>
             
             <div class="user-profile">
-                <?php if (in_array($viewName, ['pos', 'pos_stock'])): ?>
+                <?php if ($viewName === 'pos'): ?>
+                    <a href="index.php?route=pos-report" class="btn btn-success btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Rapports d'inventaire imprimables (Quotidien, Hebdomadaire & Mensuel)">
+                        <i class="fa-solid fa-file-excel"></i> <span>Rapports d'Inventaire</span>
+                    </a>
+                    <a href="index.php?route=pos-stock" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Gestion des stocks">
+                        <i class="fa-solid fa-boxes-stacked"></i> <span>Gérer les Stocks</span>
+                    </a>
+                    <a href="index.php?route=dashboard" class="btn btn-primary btn-sm" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;">
+                        <i class="fa-solid fa-list-check"></i> <span>Tableau de bord</span>
+                    </a>
+                <?php elseif ($viewName === 'pos_stock'): ?>
+                    <a href="index.php?route=pos-report" class="btn btn-success btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Rapports d'inventaire imprimables (Quotidien, Hebdomadaire & Mensuel)">
+                        <i class="fa-solid fa-file-excel"></i> <span>Rapports d'Inventaire</span>
+                    </a>
+                    <a href="index.php?route=pos" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Retour au point de vente">
+                        <i class="fa-solid fa-cart-shopping"></i> <span>Point de Vente ASER</span>
+                    </a>
                     <a href="index.php?route=dashboard" class="btn btn-primary btn-sm" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;">
                         <i class="fa-solid fa-list-check"></i> <span>Tableau de bord</span>
                     </a>
                 <?php else: ?>
                     <a href="index.php?route=pos" class="btn btn-primary btn-sm" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;">
-                        <i class="fa-solid fa-cart-shopping"></i> <span>Point de Vente</span>
+                        <i class="fa-solid fa-cart-shopping"></i> <span>Point de Vente ASER</span>
                     </a>
                 <?php endif; ?>
                 <?php if ($_SESSION['user_role_id'] <= 2 && !in_array($viewName, ['pos', 'pos_stock'])): ?>

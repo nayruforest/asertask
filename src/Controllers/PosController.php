@@ -11,8 +11,20 @@ class PosController {
      * Les données initiales sont passées à la vue
      */
     public function index(): void {
+        $selectedPeriod = $_GET['period'] ?? 'all';
+        $allowedPeriods = ['today', 'last_week', 'last_month', 'all'];
+        if (!in_array($selectedPeriod, $allowedPeriods, true)) {
+            $selectedPeriod = 'all';
+        }
+
+        $selectedPayment = $_GET['payment_method'] ?? 'all';
+        $allowedPayments = ['CB', 'Especes', 'Mixte', 'all'];
+        if (!in_array($selectedPayment, $allowedPayments, true)) {
+            $selectedPayment = 'all';
+        }
+
         $products = Product::getAll();
-        $recentSales = Sale::getRecent(20);
+        $recentSales = Sale::getRecent(100, $selectedPeriod, $selectedPayment);
         $stats = Sale::getStats();
 
         // Grouper les produits par catégorie pour l'affichage
@@ -27,6 +39,8 @@ class PosController {
             'products' => $products,
             'productsByCategory' => $productsByCategory,
             'recentSales' => $recentSales,
+            'selectedPeriod' => $selectedPeriod,
+            'selectedPayment' => $selectedPayment,
             'stats' => $stats
         ]);
     }
@@ -61,7 +75,9 @@ class PosController {
             ]);
 
             // Retourner également les nouvelles données pour mise à jour de l'UI
-            $sales = Sale::getRecent(20);
+            $period = $data['period'] ?? 'all';
+            $paymentFilter = $data['payment_filter'] ?? $data['payment_method_filter'] ?? 'all';
+            $sales = Sale::getRecent(100, $period, $paymentFilter);
             $stats = Sale::getStats();
             $products = Product::getAll();
 
@@ -123,7 +139,9 @@ class PosController {
             ]);
 
             // Récupérer les ventes récentes, stats et produits mis à jour
-            $sales = Sale::getRecent(20);
+            $period = $data['period'] ?? 'all';
+            $paymentFilter = $data['payment_filter'] ?? $data['payment_method_filter'] ?? 'all';
+            $sales = Sale::getRecent(100, $period, $paymentFilter);
             $stats = Sale::getStats();
             $products = Product::getAll();
             $productsByCategory = [];
@@ -176,16 +194,31 @@ class PosController {
     }
 
     /**
-     * API pour récupérer les ventes récentes et les stats
+     * API pour récupérer les ventes récentes et les stats selon une période et un mode de paiement
+     * @param string $period 'today', 'last_week', 'last_month', 'all'
+     * @param string $paymentMethod 'CB', 'Especes', 'Mixte', 'all'
      */
-    public function getSalesData(): array {
+    public function getSalesData(string $period = 'all', string $paymentMethod = 'all'): array {
         try {
-            $sales = Sale::getRecent(20);
+            $allowedPeriods = ['today', 'last_week', 'last_month', 'all'];
+            if (!in_array($period, $allowedPeriods, true)) {
+                $period = 'all';
+            }
+
+            $allowedPayments = ['CB', 'Especes', 'Mixte', 'all'];
+            if (!in_array($paymentMethod, $allowedPayments, true)) {
+                $paymentMethod = 'all';
+            }
+
+            $limit = ($period === 'all' && $paymentMethod === 'all') ? 100 : 200;
+            $sales = Sale::getRecent($limit, $period, $paymentMethod);
             $stats = Sale::getStats();
             $products = Product::getAll();
             
             return [
                 'success' => true,
+                'period' => $period,
+                'payment_method' => $paymentMethod,
                 'sales' => $sales,
                 'stats' => $stats,
                 'products' => $products
@@ -199,11 +232,18 @@ class PosController {
     /**
      * Exporte les ventes au format CSV
      * @param string $period Période de l'export ('today', 'last_week', 'last_month', 'all')
+     * @param string $paymentMethod Mode de paiement ('CB', 'Especes', 'Mixte', 'all')
      */
-    public function export(string $period): void {
-        $sales = Sale::getForExport($period);
+    public function export(string $period, string $paymentMethod = 'all'): void {
+        $allowedPayments = ['CB', 'Especes', 'Mixte', 'all'];
+        if (!in_array($paymentMethod, $allowedPayments, true)) {
+            $paymentMethod = 'all';
+        }
+
+        $sales = Sale::getForExport($period, $paymentMethod);
         
-        $filename = "export_ventes_" . $period . "_" . date('Ymd_His') . ".csv";
+        $paymentSuffix = ($paymentMethod !== 'all') ? "_" . strtolower($paymentMethod) : "";
+        $filename = "export_ventes_" . $period . $paymentSuffix . "_" . date('Ymd_His') . ".csv";
         
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -482,5 +522,249 @@ class PosController {
             error_log("Erreur PosController::deleteProduct: " . $e->getMessage());
             return ['success' => false, 'message' => 'Une erreur inattendue est survenue.'];
         }
+    }
+
+    /**
+     * Affiche le rapport d'inventaire au format grille Excel (quotidien, hebdomadaire ou mensuel)
+     * @param string $periodType 'daily', 'weekly' ou 'monthly'
+     * @param string $date Date au format YYYY-MM-DD
+     * @param string $week Semaine au format YYYY-Www (ex: 2026-W42)
+     * @param string $month Mois au format YYYY-MM (ex: 2026-11)
+     */
+    public function inventoryReport(string $periodType = 'daily', string $date = '', string $week = '', string $month = ''): void {
+        if (!\Src\Controllers\AuthController::isLoggedIn()) {
+            header('Location: index.php?route=login');
+            exit;
+        }
+
+        $periodData = $this->resolveReportPeriod($periodType, $date, $week, $month);
+        $report = Sale::getInventoryReport($periodData['startDate'], $periodData['endDate'], $periodData['periodType']);
+
+        includeView('pos_inventory_report', [
+            'report' => $report,
+            'periodType' => $periodData['periodType'],
+            'date' => $periodData['date'],
+            'week' => $periodData['week'],
+            'month' => $periodData['month'],
+            'startDate' => $periodData['startDate'],
+            'endDate' => $periodData['endDate'],
+            'prevDate' => $periodData['prevDate'],
+            'nextDate' => $periodData['nextDate'],
+            'prevWeek' => $periodData['prevWeek'],
+            'nextWeek' => $periodData['nextWeek'],
+            'prevMonth' => $periodData['prevMonth'],
+            'nextMonth' => $periodData['nextMonth'],
+            'weekNumber' => $periodData['weekNumber'],
+            'year' => $periodData['year']
+        ]);
+    }
+
+    /**
+     * Exporte le rapport d'inventaire au format CSV compatible Excel (quotidien, hebdomadaire ou mensuel)
+     * @param string $periodType 'daily', 'weekly' ou 'monthly'
+     * @param string $date Date au format YYYY-MM-DD
+     * @param string $week Semaine au format YYYY-Www
+     * @param string $month Mois au format YYYY-MM
+     */
+    public function exportInventoryReport(string $periodType = 'daily', string $date = '', string $week = '', string $month = ''): void {
+        if (!\Src\Controllers\AuthController::isLoggedIn()) {
+            header('HTTP/1.1 403 Forbidden');
+            echo "Accès refusé.";
+            exit;
+        }
+
+        $periodData = $this->resolveReportPeriod($periodType, $date, $week, $month);
+        $report = Sale::getInventoryReport($periodData['startDate'], $periodData['endDate'], $periodData['periodType']);
+
+        $type = $periodData['periodType'];
+        $periodStart = date('d/m/Y', strtotime($periodData['startDate']));
+        $periodEnd = date('d/m/Y', strtotime($periodData['endDate']));
+        $monthsFr = ['', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+        $csv = [
+            'daily' => [
+                'filename' => "rapport_inventaire_quotidien_" . $periodData['date'] . ".csv",
+                'title' => "RAPPORT QUOTIDIEN D'INVENTAIRE ET DE CAISSE - ASER POS",
+                'period' => "Date de l'inventaire : " . date('d/m/Y', strtotime($periodData['date'])),
+                'initialHeader' => 'Stock Initial (Théorique)',
+                'soldHeader' => 'Quantité Vendue (Jour)',
+                'recapTitle' => "RÉCAPITULATIF DES ENCAISSEMENTS DU JOUR"
+            ],
+            'weekly' => [
+                'filename' => "rapport_inventaire_hebdo_" . $periodData['week'] . ".csv",
+                'title' => "RAPPORT HEBDOMADAIRE D'INVENTAIRE ET DE CAISSE - ASER POS",
+                'period' => "Période : Semaine " . $periodData['weekNumber'] . " (du " . $periodStart . " au " . $periodEnd . ")",
+                'initialHeader' => 'Stock Début Semaine (Théorique)',
+                'soldHeader' => 'Quantité Vendue (Semaine)',
+                'recapTitle' => "RÉCAPITULATIF DES ENCAISSEMENTS DE LA SEMAINE"
+            ],
+            'monthly' => [
+                'filename' => "rapport_inventaire_mensuel_" . $periodData['month'] . ".csv",
+                'title' => "RAPPORT MENSUEL D'INVENTAIRE ET DE CAISSE - ASER POS",
+                'period' => "Période : " . $monthsFr[(int)date('n', strtotime($periodData['startDate']))] . " " . date('Y', strtotime($periodData['startDate'])) . " (du " . $periodStart . " au " . $periodEnd . ")",
+                'initialHeader' => 'Stock Début Mois (Théorique)',
+                'soldHeader' => 'Quantité Vendue (Mois)',
+                'recapTitle' => "RÉCAPITULATIF DES ENCAISSEMENTS DU MOIS"
+            ]
+        ][$type];
+        $filename = $csv['filename'];
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $output = fopen('php://output', 'w');
+
+        // BOM UTF-8 pour Excel
+        fputs($output, "\xEF\xBB\xBF");
+
+        // Titre et métadonnées
+        fputcsv($output, [$csv['title']], ';');
+        fputcsv($output, [$csv['period']], ';');
+        fputcsv($output, ["Généré le : " . date('d/m/Y à H:i') . " par " . ($_SESSION['user_name'] ?? 'Utilisateur')], ';');
+        fputcsv($output, [], ';');
+
+        // En-tête du tableau principal
+        $initialHeader = $csv['initialHeader'];
+        $soldHeader = $csv['soldHeader'];
+
+        fputcsv($output, [
+            'ID / Réf',
+            'Catégorie',
+            'Désignation Produit',
+            'Prix Unitaire (€)',
+            $initialHeader,
+            $soldHeader,
+            'Chiffre d\'Affaires (€)',
+            'Stock Restant (Système)',
+            'Comptage Physique Réel',
+            'Écart Constaté',
+            'Observations / Notes'
+        ], ';');
+
+        $totalInitialStock = 0;
+        $totalSold = 0;
+        $totalCA = 0.0;
+        $totalCurrentStock = 0;
+
+        foreach ($report['products'] as $prod) {
+            $totalInitialStock += (int)$prod['initial_stock'];
+            $totalSold += (int)$prod['qty_sold'];
+            $totalCA += (float)$prod['revenue'];
+            $totalCurrentStock += (int)$prod['current_stock'];
+
+            fputcsv($output, [
+                $prod['id'],
+                $prod['category'],
+                $prod['name'],
+                number_format((float)$prod['price'], 2, ',', ''),
+                $prod['initial_stock'],
+                $prod['qty_sold'],
+                number_format((float)$prod['revenue'], 2, ',', ''),
+                $prod['current_stock'],
+                '',
+                '',
+                ''
+            ], ';');
+        }
+
+        // Ligne Total Inventaire
+        fputcsv($output, [
+            'TOTAL',
+            '',
+            count($report['products']) . ' références',
+            '',
+            $totalInitialStock,
+            $totalSold,
+            number_format($totalCA, 2, ',', ''),
+            $totalCurrentStock,
+            '',
+            '',
+            ''
+        ], ';');
+
+        fputcsv($output, [], ';');
+        fputcsv($output, [], ';');
+
+        // Ventilation des encaissements
+        $recapTitle = $csv['recapTitle'];
+
+        fputcsv($output, [$recapTitle], ';');
+        fputcsv($output, ['Moyen de Paiement', 'Nombre de Transactions', 'Montant Total (€)'], ';');
+
+        foreach ($report['payments'] as $method => $data) {
+            $label = $method === 'Especes' ? 'Espèces' : $method;
+            fputcsv($output, [
+                $label,
+                $data['count'],
+                number_format((float)$data['amount'], 2, ',', '')
+            ], ';');
+        }
+
+        fputcsv($output, [
+            'TOTAL ENCAISSEMENTS',
+            $report['totalTransactions'],
+            number_format((float)$report['totalRevenue'], 2, ',', '')
+        ], ';');
+
+        fclose($output);
+    }
+
+    /**
+     * Calcule et normalise les bornes de la période du rapport (jour, semaine ISO ou mois civil)
+     * ainsi que les liens de navigation précédent / suivant pour chaque type de période.
+     */
+    private function resolveReportPeriod(string $periodType, string $date, string $week, string $month = ''): array {
+        if (!in_array($periodType, ['daily', 'weekly', 'monthly'], true)) {
+            $periodType = 'daily';
+        }
+
+        $parseDate = static function (string $value): ?\DateTime {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+                return null;
+            }
+            $dt = \DateTime::createFromFormat('!Y-m-d', $value);
+            return ($dt && $dt->format('Y-m-d') === $value) ? $dt : null;
+        };
+        $requestedDate = $parseDate($date);
+
+        if ($periodType === 'weekly') {
+            if (!preg_match('/^(\d{4})-W(\d{1,2})$/', $week, $m) || (int)$m[2] < 1 || (int)$m[2] > 53) {
+                preg_match('/^(\d{4})-W(\d{1,2})$/', date('o-\WW'), $m);
+            }
+            $start = (new \DateTime())->setISODate((int)$m[1], (int)$m[2], 1)->setTime(0, 0);
+            $end = (clone $start)->modify('+6 days');
+        } elseif ($periodType === 'monthly') {
+            if (!preg_match('/^(\d{4})-(\d{2})$/', $month, $m) || (int)$m[2] < 1 || (int)$m[2] > 12) {
+                $month = date('Y-m');
+            }
+            $start = new \DateTime($month . '-01');
+            $end = (clone $start)->modify('last day of this month');
+        } else {
+            $start = $requestedDate ?? new \DateTime(date('Y-m-d'));
+            $end = clone $start;
+        }
+
+        // Date « d'ancrage » : la date demandée si elle tombe dans la période, sinon le début de la période
+        $anchor = ($requestedDate && $requestedDate >= $start && $requestedDate <= $end) ? $requestedDate : clone $start;
+
+        $weekStart = (clone $anchor)->modify('monday this week');
+        $monthStart = (clone $anchor)->modify('first day of this month');
+
+        return [
+            'periodType' => $periodType,
+            'date' => $anchor->format('Y-m-d'),
+            'week' => $anchor->format('o-\WW'),
+            'month' => $anchor->format('Y-m'),
+            'startDate' => $start->format('Y-m-d'),
+            'endDate' => $end->format('Y-m-d'),
+            'weekNumber' => (int)$anchor->format('W'),
+            'year' => (int)$anchor->format('o'),
+            'prevDate' => (clone $anchor)->modify('-1 day')->format('Y-m-d'),
+            'nextDate' => (clone $anchor)->modify('+1 day')->format('Y-m-d'),
+            'prevWeek' => (clone $weekStart)->modify('-7 days')->format('o-\WW'),
+            'nextWeek' => (clone $weekStart)->modify('+7 days')->format('o-\WW'),
+            'prevMonth' => (clone $monthStart)->modify('-1 month')->format('Y-m'),
+            'nextMonth' => (clone $monthStart)->modify('+1 month')->format('Y-m')
+        ];
     }
 }

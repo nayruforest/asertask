@@ -55,16 +55,52 @@ class Sale {
     }
 
     /**
-     * Récupère l'historique récent des ventes avec leurs items
+     * Récupère l'historique récent des ventes avec leurs items selon une période et un mode de paiement optionnels
+     * @param int $limit Nombre max de ventes (0 = pas de limite)
+     * @param string $period 'today', 'last_week', 'last_month', 'all'
+     * @param string $paymentMethod 'CB', 'Especes', 'Mixte', 'all'
+     * @return array
      */
-    public static function getRecent(int $limit = 20): array {
+    public static function getRecent(int $limit = 50, string $period = 'all', string $paymentMethod = 'all'): array {
         $db = DB::getInstance();
+        $conditions = [];
+        $params = [];
         
-        // PDO bindValue avec PARAM_INT pour LIMIT
-        $stmt = $db->prepare("SELECT * FROM sales ORDER BY created_at DESC LIMIT :limit");
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        switch ($period) {
+            case 'today':
+                $conditions[] = "DATE(created_at) = CURDATE()";
+                break;
+            case 'last_week':
+                $conditions[] = "DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)";
+                break;
+            case 'last_month':
+                $conditions[] = "DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
+                break;
+            case 'all':
+            default:
+                break;
+        }
+
+        if ($paymentMethod !== 'all' && in_array($paymentMethod, ['CB', 'Especes', 'Mixte'], true)) {
+            $conditions[] = "payment_method = :payment_method";
+            $params[':payment_method'] = $paymentMethod;
+        }
+
+        $whereClause = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
+
+        $sql = "SELECT * FROM sales $whereClause ORDER BY created_at DESC, id DESC";
+        if ($limit > 0) {
+            $sql .= " LIMIT :limit";
+        }
+        $stmt = $db->prepare($sql);
+        foreach ($params as $paramName => $paramValue) {
+            $stmt->bindValue($paramName, $paramValue);
+        }
+        if ($limit > 0) {
+            $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        }
         $stmt->execute();
-        $sales = $stmt->fetchAll();
+        $sales = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         if ($sales) {
             $saleIds = array_column($sales, 'id');
@@ -78,7 +114,7 @@ class Sale {
                 WHERE si.sale_id IN ($placeholders)
             ");
             $stmtItems->execute($saleIds);
-            $items = $stmtItems->fetchAll();
+            $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
             // Grouper par vente
             $itemsBySale = [];
@@ -120,28 +156,36 @@ class Sale {
     }
 
     /**
-     * Récupère les ventes détaillées pour l'export selon une période donnée
+     * Récupère les ventes détaillées pour l'export selon une période et un mode de paiement donnés
      * @param string $period 'today', 'last_week', 'last_month', 'all'
+     * @param string $paymentMethod 'CB', 'Especes', 'Mixte', 'all'
      */
-    public static function getForExport(string $period = 'all'): array {
+    public static function getForExport(string $period = 'all', string $paymentMethod = 'all'): array {
         $db = DB::getInstance();
-        $whereClause = "";
+        $conditions = [];
+        $params = [];
         
         switch ($period) {
             case 'today':
-                $whereClause = "WHERE DATE(s.created_at) = CURDATE()";
+                $conditions[] = "DATE(s.created_at) = CURDATE()";
                 break;
             case 'last_week':
-                $whereClause = "WHERE DATE(s.created_at) >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)";
+                $conditions[] = "DATE(s.created_at) >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)";
                 break;
             case 'last_month':
-                $whereClause = "WHERE DATE(s.created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
+                $conditions[] = "DATE(s.created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
                 break;
             case 'all':
             default:
-                $whereClause = "";
                 break;
         }
+
+        if ($paymentMethod !== 'all' && in_array($paymentMethod, ['CB', 'Especes', 'Mixte'], true)) {
+            $conditions[] = "s.payment_method = :payment_method";
+            $params[':payment_method'] = $paymentMethod;
+        }
+
+        $whereClause = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
 
         $sql = "
             SELECT 
@@ -161,7 +205,8 @@ class Sale {
             ORDER BY s.created_at DESC, s.id DESC
         ";
 
-        $stmt = $db->query($sql);
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -308,5 +353,131 @@ class Sale {
             $db->rollBack();
             throw $e;
         }
+    }
+
+    /**
+     * Récupère le rapport complet d'inventaire et des ventes pour une période donnée (quotidienne ou hebdomadaire)
+     * @param string $startDate Date de début au format YYYY-MM-DD
+     * @param string $endDate Date de fin au format YYYY-MM-DD
+     * @param string $periodType 'daily' ou 'weekly'
+     * @return array
+     */
+    public static function getInventoryReport(string $startDate, string $endDate, string $periodType = 'daily'): array {
+        $db = DB::getInstance();
+
+        // 1. Liste de tous les produits avec quantités vendues et CA sur la période
+        $sql = "
+            SELECT 
+                p.id,
+                p.name,
+                p.category,
+                p.price,
+                p.stock as current_stock,
+                COALESCE(period_sales.qty_sold, 0) as qty_sold,
+                COALESCE(period_sales.revenue, 0) as revenue
+            FROM products p
+            LEFT JOIN (
+                SELECT 
+                    si.product_id,
+                    SUM(si.quantity) as qty_sold,
+                    SUM(si.quantity * si.unit_price) as revenue
+                FROM sale_items si
+                JOIN sales s ON si.sale_id = s.id
+                WHERE DATE(s.created_at) >= :start_date AND DATE(s.created_at) <= :end_date
+                GROUP BY si.product_id
+            ) period_sales ON p.id = period_sales.product_id
+            ORDER BY p.category ASC, p.name ASC
+        ";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            'start_date' => $startDate,
+            'end_date' => $endDate
+        ]);
+        $rawProducts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $products = [];
+        $totalSoldQty = 0;
+        $totalRevenue = 0.0;
+        $productsByCategory = [];
+
+        foreach ($rawProducts as $prod) {
+            $qtySold = (int)$prod['qty_sold'];
+            $revenue = (float)$prod['revenue'];
+            $currentStock = (int)$prod['current_stock'];
+            
+            // Stock estimé en début de période
+            $initialStock = $currentStock + $qtySold;
+
+            $itemData = [
+                'id' => (int)$prod['id'],
+                'name' => $prod['name'],
+                'category' => $prod['category'] ?: 'Général',
+                'price' => (float)$prod['price'],
+                'current_stock' => $currentStock,
+                'initial_stock' => $initialStock,
+                'qty_sold' => $qtySold,
+                'revenue' => $revenue
+            ];
+
+            $products[] = $itemData;
+            $productsByCategory[$itemData['category']][] = $itemData;
+            $totalSoldQty += $qtySold;
+            $totalRevenue += $revenue;
+        }
+
+        // 2. Ventilation des encaissements par moyen de paiement sur la période
+        $stmtPayments = $db->prepare("
+            SELECT 
+                payment_method,
+                COUNT(id) as transaction_count,
+                COALESCE(SUM(total_amount), 0) as total_amount
+            FROM sales
+            WHERE DATE(created_at) >= :start_date AND DATE(created_at) <= :end_date
+            GROUP BY payment_method
+        ");
+        $stmtPayments->execute([
+            'start_date' => $startDate,
+            'end_date' => $endDate
+        ]);
+        $paymentsRaw = $stmtPayments->fetchAll(PDO::FETCH_ASSOC);
+
+        $payments = [
+            'CB' => ['count' => 0, 'amount' => 0.0],
+            'Especes' => ['count' => 0, 'amount' => 0.0],
+            'Mixte' => ['count' => 0, 'amount' => 0.0]
+        ];
+
+        $totalTransactions = 0;
+        foreach ($paymentsRaw as $p) {
+            $method = $p['payment_method'];
+            if (isset($payments[$method])) {
+                $payments[$method]['count'] = (int)$p['transaction_count'];
+                $payments[$method]['amount'] = (float)$p['total_amount'];
+            }
+            $totalTransactions += (int)$p['transaction_count'];
+        }
+
+        return [
+            'periodType' => $periodType,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'date' => $startDate,
+            'products' => $products,
+            'productsByCategory' => $productsByCategory,
+            'totalSoldQty' => $totalSoldQty,
+            'totalRevenue' => $totalRevenue,
+            'totalTransactions' => $totalTransactions,
+            'payments' => $payments
+        ];
+    }
+
+    /**
+     * Récupère le rapport complet d'inventaire et des ventes pour une journée donnée (compatibilité)
+     * @param string $date Date au format YYYY-MM-DD
+     * @return array
+     */
+    public static function getDailyInventoryReport(string $date): array {
+        return self::getInventoryReport($date, $date, 'daily');
     }
 }

@@ -3,6 +3,9 @@
         <!-- Colonne de Gauche : Panneau Visuel -->
         <div class="login-visual-panel">
             <div class="visual-content">
+                <div class="login-brand-header">
+                    <img src="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>" alt="Logo ASER" class="login-brand-logo">
+                </div>
                 <h1>SÉCURITÉ</h1>
                 <h2>ASERTask</h2>
                 <p>Définissez un nouveau mot de passe sécurisé pour votre compte.</p>

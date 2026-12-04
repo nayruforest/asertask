@@ -402,6 +402,7 @@ switch ($route) {
         break;
 
     case 'api-pos-data':
+    case 'api-pos-sales':
         if ($requestMethod === 'GET') {
             header('Content-Type: application/json');
             try {
@@ -411,7 +412,9 @@ switch ($route) {
                 }
 
                 $controller = new Src\Controllers\PosController();
-                $result = $controller->getSalesData();
+                $period = $_GET['period'] ?? 'all';
+                $paymentMethod = $_GET['payment_method'] ?? 'all';
+                $result = $controller->getSalesData($period, $paymentMethod);
                 echo json_encode($result);
             } catch (\Throwable $e) {
                 error_log("Erreur api-pos-data: " . $e->getMessage());
@@ -563,9 +566,36 @@ switch ($route) {
         }
         if ($requestMethod === 'GET') {
             $controller = new Src\Controllers\PosController();
-            $controller->export($_GET['period'] ?? 'all');
+            $controller->export($_GET['period'] ?? 'all', $_GET['payment_method'] ?? 'all');
             exit;
         }
+        break;
+
+    case 'pos-report':
+        if (!AuthController::isLoggedIn()) {
+            header('Location: index.php?route=login');
+            exit;
+        }
+        $controller = new Src\Controllers\PosController();
+        $periodType = $_GET['period_type'] ?? 'daily';
+        $date = $_GET['date'] ?? date('Y-m-d');
+        $week = $_GET['week'] ?? date('o-\WW');
+        $month = $_GET['month'] ?? date('Y-m');
+        $controller->inventoryReport($periodType, $date, $week, $month);
+        break;
+
+    case 'pos-report-export':
+        if (!AuthController::isLoggedIn()) {
+            header('HTTP/1.1 403 Forbidden');
+            echo "Accès refusé.";
+            exit;
+        }
+        $controller = new Src\Controllers\PosController();
+        $periodType = $_GET['period_type'] ?? 'daily';
+        $date = $_GET['date'] ?? date('Y-m-d');
+        $week = $_GET['week'] ?? date('o-\WW');
+        $month = $_GET['month'] ?? date('Y-m');
+        $controller->exportInventoryReport($periodType, $date, $week, $month);
         break;
 
     case 'dashboard':
@@ -614,13 +644,15 @@ function includeView(string $viewName, array $data = []): void {
     extract($data);
     
     // Titre de la page dynamique
-    $pageTitle = 'Gestion d\'Événements Associatifs';
+    $pageTitle = 'Gestion d\'Événements ASER';
     if ($viewName === 'login') {
         $pageTitle = 'Connexion - ASERTask';
     } elseif ($viewName === 'forgot_password') {
         $pageTitle = 'Mot de passe oublié - ASERTask';
     } elseif ($viewName === 'reset_password') {
         $pageTitle = 'Réinitialisation de mot de passe - ASERTask';
+    } elseif ($viewName === 'pos_inventory_report') {
+        $pageTitle = 'Rapport d\'Inventaire - ASER POS';
     }
     
     // Chemin vers les fichiers de template

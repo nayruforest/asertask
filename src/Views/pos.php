@@ -4,10 +4,25 @@
 ?>
 <link rel="stylesheet" href="css/pos.css?v=<?= file_exists(__DIR__ . '/../../css/pos.css') ? filemtime(__DIR__ . '/../../css/pos.css') : time() ?>">
 <style>
-/* Affranchir la vue POS des limites globales du layout */
-.main-content {
+/* Verrouillage plein écran de la vue POS sans scroll global */
+html, body.pos-page {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+}
+body.pos-page .app-header {
+    height: 56px !important;
+    flex-shrink: 0 !important;
+}
+body.pos-page .main-content {
     max-width: 100% !important;
-    padding: 20px !important;
+    padding: 12px 18px !important;
+    height: calc(100vh - 56px) !important;
+    max-height: calc(100vh - 56px) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 .app-footer {
     display: none !important;
@@ -20,13 +35,10 @@
         <header class="pos-header">
             <div class="pos-title-area">
                 <a href="index.php?route=dashboard" class="back-btn" title="Retour au tableau de bord des tâches"><i class="fa-solid fa-arrow-left"></i></a>
-                <h1>Point de Vente <span>ASER</span></h1>
+                <img src="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>" alt="Logo ASER" class="pos-brand-logo">
+                <h1><span class="pos-title-main">Point de Vente</span> <span class="pos-title-sub">ASER</span></h1>
             </div>
             <div class="pos-stats">
-                    <a href="index.php?route=pos-stock" class="stock-manage-btn" style="text-decoration: none;">
-                        <i class="fa-solid fa-boxes-stacked"></i>
-                        <span>Gérer les Stocks</span>
-                    </a>
                 <div class="stat-card" id="stat-today">
                     <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
                     <div class="stat-info">
@@ -101,15 +113,8 @@
                 <h2><i class="fa-solid fa-cart-shopping"></i> Panier Actuel</h2>
                 <button id="clear-cart-btn" title="Vider le panier" onclick="clearCart()"><i class="fa-solid fa-trash-can"></i></button>
             </div>
-            
-            <div class="cart-items" id="cart-items">
-                <div class="empty-cart">
-                    <i class="fa-solid fa-basket-shopping"></i>
-                    <p>Le panier est vide</p>
-                    <span>Sélectionnez des produits à gauche</span>
-                </div>
-            </div>
 
+            <!-- Bloc Total & Encaissement au-dessus -->
             <div class="cart-footer">
                 <div class="cart-total-row">
                     <span>Total à payer</span>
@@ -145,19 +150,34 @@
                     <span class="btn-price" id="checkout-btn-price">0,00 €</span>
                 </button>
             </div>
+            
+            <!-- Liste des éléments du panier (affichés vers le bas) -->
+            <div class="cart-items" id="cart-items">
+                <div class="empty-cart">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    <p>Le panier est vide</p>
+                    <span>Sélectionnez des produits à gauche</span>
+                </div>
+            </div>
         </div>
     </aside>
 
     <section class="sales-history-section">
         <div class="sales-history-header">
             <h2><i class="fa-solid fa-clock-rotate-left"></i> Historique des Ventes</h2>
-            <form action="index.php" method="GET" class="export-form" target="_blank">
+            <form action="index.php" method="GET" class="export-form" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
                 <input type="hidden" name="route" value="pos-export">
-                <select name="period" class="export-select">
-                    <option value="today">Aujourd'hui</option>
-                    <option value="last_week">7 derniers jours</option>
-                    <option value="last_month">30 derniers jours</option>
-                    <option value="all">Tout l'historique</option>
+                <select name="period" class="export-select" id="sales-period-select" onchange="filterSalesHistory()" title="Filtrer par période">
+                    <option value="all" <?= ($selectedPeriod ?? 'all') === 'all' ? 'selected' : '' ?>>Tout l'historique</option>
+                    <option value="today" <?= ($selectedPeriod ?? '') === 'today' ? 'selected' : '' ?>>Aujourd'hui</option>
+                    <option value="last_week" <?= ($selectedPeriod ?? '') === 'last_week' ? 'selected' : '' ?>>7 derniers jours</option>
+                    <option value="last_month" <?= ($selectedPeriod ?? '') === 'last_month' ? 'selected' : '' ?>>30 derniers jours</option>
+                </select>
+                <select name="payment_method" class="export-select" id="sales-payment-select" onchange="filterSalesHistory()" title="Filtrer par type de paiement">
+                    <option value="all" <?= ($selectedPayment ?? 'all') === 'all' ? 'selected' : '' ?>>Tout</option>
+                    <option value="CB" <?= ($selectedPayment ?? '') === 'CB' ? 'selected' : '' ?>>CB</option>
+                    <option value="Especes" <?= ($selectedPayment ?? '') === 'Especes' ? 'selected' : '' ?>>Espèces</option>
+                    <option value="Mixte" <?= ($selectedPayment ?? '') === 'Mixte' ? 'selected' : '' ?>>Mixte</option>
                 </select>
                 <button type="submit" class="export-btn" title="Exporter en Excel/CSV">
                     <i class="fa-solid fa-file-excel"></i>
@@ -166,7 +186,7 @@
         </div>
         <div class="sales-list" id="sales-list">
             <?php if (empty($recentSales)): ?>
-                <p class="text-muted">Aucune vente récente.</p>
+                <p class="text-muted">Aucune vente enregistrée sur cette sélection.</p>
             <?php else: ?>
                 <?php foreach ($recentSales as $sale): ?>
                     <div class="sale-item" id="sale-item-<?= $sale['id'] ?>">
@@ -264,7 +284,7 @@
             <!-- Actions -->
             <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--pos-border); padding-top: 15px; margin-top: 15px;">
                 <button type="button" class="btn btn-secondary" onclick="closeEditSaleModal()" style="padding: 9px 18px; border-radius: 8px; cursor: pointer; border: 1px solid var(--pos-border); background: transparent; color: var(--pos-text-muted);">Annuler</button>
-                <button type="button" class="btn btn-primary" id="btn-save-sale-edit" onclick="submitSaleUpdate()" style="padding: 9px 20px; border-radius: 8px; cursor: pointer; border: none; background: var(--pos-primary); color: white; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+                <button type="button" class="btn btn-primary" id="btn-save-sale-edit" onclick="submitSaleUpdate()" style="padding: 9px 20px; border-radius: 8px; cursor: pointer; border: none; background: var(--pos-checkout); color: white; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
                     <i class="fa-solid fa-check"></i> <span class="btn-text">Enregistrer les modifications</span>
                 </button>
             </div>

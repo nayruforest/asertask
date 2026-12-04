@@ -4,7 +4,7 @@
 
 $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_id'] <= 1;
 ?>
-<link rel="stylesheet" href="css/pos.css">
+<link rel="stylesheet" href="css/pos.css?v=<?= file_exists(__DIR__ . '/../../css/pos.css') ? filemtime(__DIR__ . '/../../css/pos.css') : time() ?>">
 <style>
 /* Adapter le conteneur principal */
 .main-content {
@@ -21,7 +21,8 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
     <header class="pos-header">
         <div class="pos-title-area">
             <a href="index.php?route=pos" class="back-btn" title="Retour à la caisse"><i class="fa-solid fa-arrow-left"></i></a>
-            <h1>Gestion des Stocks <span>POS</span></h1>
+            <img src="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>" alt="Logo ASER" class="pos-brand-logo">
+            <h1>Gestion des Stocks <span>ASER</span></h1>
         </div>
         <div class="pos-stats">
             <div class="stat-card">
