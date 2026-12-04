@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert("Votre mot de passe a été modifié avec succès !");
+                flashToast("Votre mot de passe a été modifié avec succès !", "success");
                 window.location.href = "index.php?route=dashboard";
             } else {
                 alertBox.innerText = data.message || "Erreur de mise à jour.";

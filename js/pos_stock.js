@@ -324,11 +324,17 @@ async function saveAllStockLevels() {
 }
 
 // Annuler toutes les modifications non enregistrées
-function resetAllChanges() {
+async function resetAllChanges() {
     const modifiedCards = document.querySelectorAll('#stock-grid .stock-card-item.has-changes');
     if (modifiedCards.length === 0) return;
 
-    if (!confirm(`Voulez-vous annuler toutes les modifications en cours (${modifiedCards.length}) ?`)) {
+    const confirmed = await confirmDialog({
+        title: "Annuler les modifications ?",
+        message: `Les ${modifiedCards.length} modification(s) de stock non enregistrée(s) seront perdues.`,
+        confirmLabel: "Annuler les modifications",
+        cancelLabel: "Continuer l'édition"
+    });
+    if (!confirmed) {
         return;
     }
 
@@ -461,7 +467,13 @@ async function submitProductForm(e) {
 
 // Supprimer un produit
 async function deleteProduct(productId, name) {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement le produit "${name}" ?`)) {
+    const confirmed = await confirmDialog({
+        title: "Supprimer le produit ?",
+        message: `Le produit « ${name} » sera supprimé définitivement.`,
+        confirmLabel: "Supprimer le produit",
+        danger: true
+    });
+    if (!confirmed) {
         return;
     }
     

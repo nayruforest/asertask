@@ -20,6 +20,9 @@
     
     <!-- Feuille de style principale -->
     <link rel="stylesheet" href="css/style.css?v=<?= file_exists(__DIR__ . '/../../css/style.css') ? filemtime(__DIR__ . '/../../css/style.css') : time() ?>">
+
+    <!-- Toasts et dialogues de confirmation partagés (avant les scripts des vues) -->
+    <script src="js/ui.js?v=<?= file_exists(__DIR__ . '/../../js/ui.js') ? filemtime(__DIR__ . '/../../js/ui.js') : time() ?>"></script>
 </head>
 <body class="<?= in_array($viewName, ['login', 'change_password', 'forgot_password', 'reset_password']) ? 'login-page' : ($viewName === 'pos_inventory_report' ? 'pos-report-page' : (in_array($viewName, ['pos', 'pos_stock']) ? 'pos-page' : 'dashboard-page')) ?>">
 
