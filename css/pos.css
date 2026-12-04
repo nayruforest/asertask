@@ -1,36 +1,28 @@
 :root {
-    --pos-bg: #0c1222;
-    --pos-panel: #161f33;
-    --pos-surface: #1c2742;
-    --pos-surface-hover: #223050;
-    --pos-text: #e8ecf4;
-    --pos-text-muted: #7b8db0;
-    --pos-border: #2a3654;
-    --pos-border-light: rgba(255, 255, 255, 0.08);
-
-    /* Accent unique Sky Blue */
-    --pos-accent: #38bdf8;
-    --pos-accent-hover: #0ea5e9;
-    --pos-accent-glow: 0 0 20px rgba(56, 189, 248, 0.2);
-
-    /* Rétrocompatibilité variables */
-    --pos-primary: #38bdf8;
-    --pos-primary-hover: #0ea5e9;
-    --pos-secondary: #38bdf8;
-    --pos-card: #38bdf8;
-
-    /* Bouton Encaisser (Indigo distinct) */
-    --pos-checkout: #6366f1;
-    --pos-checkout-hover: #4f46e5;
-    --pos-checkout-glow: 0 4px 18px rgba(99, 102, 241, 0.4);
-
-    /* Sémantiques */
-    --pos-success: #34d399;
-    --pos-warning: #fbbf24;
-    --pos-danger: #f87171;
-
-    --pos-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
-    --pos-shadow-glow: 0 0 20px rgba(56, 189, 248, 0.2);
+    /* Alias de rétrocompatibilité vers css/tokens.css (à supprimer) */
+    --pos-bg: var(--bg-main);
+    --pos-panel: var(--bg-sidebar);
+    --pos-surface: var(--bg-card);
+    --pos-surface-hover: var(--bg-card-hover);
+    --pos-text: var(--text-secondary);
+    --pos-text-muted: var(--text-muted);
+    --pos-border: var(--border-color);
+    --pos-border-light: var(--border-subtle);
+    --pos-accent: var(--primary);
+    --pos-accent-hover: var(--primary-hover);
+    --pos-accent-glow: var(--glow-primary);
+    --pos-primary: var(--primary);
+    --pos-primary-hover: var(--primary-hover);
+    --pos-secondary: var(--primary);
+    --pos-card: var(--primary);
+    --pos-checkout: var(--secondary);
+    --pos-checkout-hover: var(--secondary-hover);
+    --pos-checkout-glow: var(--glow-secondary);
+    --pos-success: var(--success);
+    --pos-warning: var(--warning);
+    --pos-danger: var(--danger);
+    --pos-shadow: var(--shadow-xl);
+    --pos-shadow-glow: var(--glow-primary);
 }
 
 html:has(.pos-layout),
