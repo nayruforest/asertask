@@ -26,7 +26,7 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
         </div>
         <div class="pos-stats">
             <div class="stat-card">
-                <div class="stat-icon" style="color: var(--pos-card);"><i class="fa-solid fa-boxes-stacked"></i></div>
+                <div class="stat-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
                 <div class="stat-info">
                     <span class="stat-label">Total Produits</span>
                     <span class="stat-value" id="total-stat-val"><?= count($products) ?></span>
@@ -41,14 +41,14 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
             }
             ?>
             <div class="stat-card">
-                <div class="stat-icon" style="color: var(--pos-danger);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-icon is-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
                 <div class="stat-info">
                     <span class="stat-label">En Rupture</span>
                     <span class="stat-value" id="rupture-stat-val"><?= $outOfStockCount ?></span>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="color: var(--pos-warning);"><i class="fa-solid fa-circle-exclamation"></i></div>
+                <div class="stat-icon is-warning"><i class="fa-solid fa-circle-exclamation"></i></div>
                 <div class="stat-info">
                     <span class="stat-label">Stocks Bas</span>
                     <span class="stat-value" id="low-stat-val"><?= $lowStockCount ?></span>
@@ -68,9 +68,9 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
                 <?php endforeach; ?>
             </div>
 
-            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <div class="cluster">
                 <!-- Barre de Recherche -->
-                <div class="stock-search-bar" style="margin-bottom: 0; min-width: 300px;">
+                <div class="stock-search-bar stock-search-inline">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" id="stock-search-input" placeholder="Rechercher un produit..." onkeyup="filterProductsByQuery()">
                 </div>
@@ -107,7 +107,7 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
                     
                     <div class="stock-card-header">
                         <span class="stock-card-category"><?= htmlspecialchars($p['category']) ?></span>
-                        <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="cluster cluster-sm">
                             <span class="stock-card-price"><?= number_format($p['price'], 2, ',', ' ') ?> €</span>
                             <?php if ($isAdmin): ?>
                                 <button class="delete-product-btn" onclick="deleteProduct(<?= $p['id'] ?>, '<?= htmlspecialchars(addslashes($p['name'])) ?>')" title="Supprimer ce produit">
@@ -123,7 +123,7 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
                         <span class="stock-status-badge <?= $badgeStatusClass ?>" id="stock-badge-<?= $p['id'] ?>">
                             <?= $statusLabel ?>
                         </span>
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="cluster cluster-sm">
                             <span class="stock-modified-tag" id="modified-tag-<?= $p['id'] ?>" style="display: none;">
                                 <i class="fa-solid fa-pen"></i> Modifié
                             </span>
@@ -173,7 +173,7 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
 <!-- Modal d'ajout de produit (Admin) -->
 <?php if ($isAdmin): ?>
 <div id="product-modal" class="modal-overlay hidden">
-    <div class="modal-card" style="max-width: 500px; width: 95%;">
+    <div class="modal-card modal-sm">
         <div class="modal-header">
             <h3><i class="fa-solid fa-cart-plus"></i> Ajouter un produit</h3>
             <button class="modal-close" onclick="closeAddProductModal()">&times;</button>
@@ -182,14 +182,14 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
             <div id="product-alert" class="pos-alert alert-danger hidden"></div>
             
             <form id="product-form" onsubmit="submitProductForm(event)">
-                <div class="form-group" style="margin-bottom: 15px;">
-                    <label for="prod_name" style="display: block; margin-bottom: 5px; font-weight: 600;">Nom du produit *</label>
-                    <input type="text" id="prod_name" name="name" required placeholder="Ex: Orangina" class="form-control" style="width: 100%; box-sizing: border-box;">
+                <div class="form-group">
+                    <label for="prod_name">Nom du produit *</label>
+                    <input type="text" id="prod_name" name="name" required placeholder="Ex: Orangina" class="form-control">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
-                    <label for="prod_category" style="display: block; margin-bottom: 5px; font-weight: 600;">Catégorie *</label>
-                    <input type="text" id="prod_category" name="category" list="categories-list" required placeholder="Ex: Boissons" class="form-control" style="width: 100%; box-sizing: border-box;">
+                <div class="form-group">
+                    <label for="prod_category">Catégorie *</label>
+                    <input type="text" id="prod_category" name="category" list="categories-list" required placeholder="Ex: Boissons" class="form-control">
                     <datalist id="categories-list">
                         <?php foreach ($categories as $cat): ?>
                             <option value="<?= htmlspecialchars($cat) ?>">
@@ -197,20 +197,20 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
                     </datalist>
                 </div>
 
-                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
-                    <div class="form-group" style="flex: 1;">
-                        <label for="prod_price" style="display: block; margin-bottom: 5px; font-weight: 600;">Prix unitaire (€) *</label>
-                        <input type="number" id="prod_price" name="price" step="0.01" min="0" required placeholder="Ex: 1.50" class="form-control" style="width: 100%; box-sizing: border-box;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prod_price">Prix unitaire (€) *</label>
+                        <input type="number" id="prod_price" name="price" step="0.01" min="0" required placeholder="Ex: 1.50" class="form-control">
                     </div>
-                    <div class="form-group" style="flex: 1;">
-                        <label for="prod_stock" style="display: block; margin-bottom: 5px; font-weight: 600;">Stock initial *</label>
-                        <input type="number" id="prod_stock" name="stock" min="0" required placeholder="Ex: 50" value="0" class="form-control" style="width: 100%; box-sizing: border-box;">
+                    <div class="form-group">
+                        <label for="prod_stock">Stock initial *</label>
+                        <input type="number" id="prod_stock" name="stock" min="0" required placeholder="Ex: 50" value="0" class="form-control">
                     </div>
                 </div>
 
-                <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--pos-border); padding-top: 15px;">
-                    <button type="button" class="btn btn-secondary" onclick="closeAddProductModal()" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid var(--pos-border); background: transparent; color: var(--pos-text-muted);">Annuler</button>
-                    <button type="submit" class="btn btn-primary" id="prod-submit-btn" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; background: var(--pos-primary); color: white; font-weight: bold;">Créer le produit</button>
+                <div class="modal-actions modal-actions-end">
+                    <button type="button" class="btn btn-ghost" onclick="closeAddProductModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="prod-submit-btn">Créer le produit</button>
                 </div>
             </form>
         </div>
