@@ -100,7 +100,7 @@ foreach ($products as $p) {
         <a href="index.php?route=pos" class="report-back-btn" title="Revenir au point de vente">
             <i class="fa-solid fa-arrow-left"></i> <span>Point de vente</span>
         </a>
-        <a href="index.php?route=pos-stock" class="report-back-btn" style="background: rgba(255,255,255,0.08);" title="Aller à la gestion des stocks">
+        <a href="index.php?route=pos-stock" class="report-back-btn" style="background: var(--report-white-a08);" title="Aller à la gestion des stocks">
             <i class="fa-solid fa-boxes-stacked"></i> <span>Stocks</span>
         </a>
         
@@ -263,7 +263,7 @@ foreach ($products as $p) {
             <tbody>
                 <?php if (empty($products)): ?>
                     <tr>
-                        <td colspan="12" class="text-center" style="padding: 24px; color: #6b7280;">
+                        <td colspan="12" class="text-center" style="padding: 24px; color: var(--report-text-muted);">
                             Aucun produit enregistré dans la base de données.
                         </td>
                     </tr>
@@ -290,7 +290,7 @@ foreach ($products as $p) {
                             <tr>
                                 <td class="col-num"><?= $rowNumber++ ?></td>
                                 <td class="col-id">#<?= $item['id'] ?></td>
-                                <td class="text-left" style="color: #4b5563; font-size: 11px;"><?= htmlspecialchars($item['category']) ?></td>
+                                <td class="text-left" style="color: var(--report-text-secondary); font-size: 11px;"><?= htmlspecialchars($item['category']) ?></td>
                                 <td class="col-name text-left"><?= htmlspecialchars($item['name']) ?></td>
                                 <td class="col-price"><?= number_format((float)$item['price'], 2, ',', ' ') ?> €</td>
                                 <td class="col-initial"><?= $item['initial_stock'] ?></td>
@@ -324,10 +324,10 @@ foreach ($products as $p) {
                     </td>
                     <td class="col-price">-</td>
                     <td class="col-initial"><?= $totalInitialStock ?></td>
-                    <td class="col-sold" style="background-color: #dcfce7 !important; color: #166534 !important;">
+                    <td class="col-sold" style="background-color: var(--report-success-soft-bg) !important; color: var(--report-success-soft-text) !important;">
                         <?= $totalSoldQty ?>
                     </td>
-                    <td class="col-ca" style="background-color: #dcfce7 !important; color: #166534 !important;">
+                    <td class="col-ca" style="background-color: var(--report-success-soft-bg) !important; color: var(--report-success-soft-text) !important;">
                         <?= number_format($totalRevenue, 2, ',', ' ') ?> €
                     </td>
                     <td class="col-stock-sys"><?= $totalCurrentStock ?></td>
@@ -358,17 +358,17 @@ foreach ($products as $p) {
                 </thead>
                 <tbody>
                     <tr>
-                        <td><i class="fa-solid fa-credit-card" style="color: #2563eb; width: 18px;"></i> Carte Bancaire (CB)</td>
+                        <td><i class="fa-solid fa-credit-card" style="color: var(--report-info); width: 18px;"></i> Carte Bancaire (CB)</td>
                         <td style="text-align: center;"><?= $payments['CB']['count'] ?? 0 ?></td>
                         <td style="text-align: right; font-weight: 600;"><?= number_format((float)($payments['CB']['amount'] ?? 0), 2, ',', ' ') ?> €</td>
                     </tr>
                     <tr>
-                        <td><i class="fa-solid fa-money-bill-wave" style="color: #16a34a; width: 18px;"></i> Espèces</td>
+                        <td><i class="fa-solid fa-money-bill-wave" style="color: var(--report-success-icon); width: 18px;"></i> Espèces</td>
                         <td style="text-align: center;"><?= $payments['Especes']['count'] ?? 0 ?></td>
                         <td style="text-align: right; font-weight: 600;"><?= number_format((float)($payments['Especes']['amount'] ?? 0), 2, ',', ' ') ?> €</td>
                     </tr>
                     <tr>
-                        <td><i class="fa-solid fa-shuffle" style="color: #9333ea; width: 18px;"></i> Paiement Mixte</td>
+                        <td><i class="fa-solid fa-shuffle" style="color: var(--report-purple-strong); width: 18px;"></i> Paiement Mixte</td>
                         <td style="text-align: center;"><?= $payments['Mixte']['count'] ?? 0 ?></td>
                         <td style="text-align: right; font-weight: 600;"><?= number_format((float)($payments['Mixte']['amount'] ?? 0), 2, ',', ' ') ?> €</td>
                     </tr>
