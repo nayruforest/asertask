@@ -18,6 +18,9 @@
     <!-- Icônes FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Design tokens partagés (couleurs, typographie, espacements, rayons, ombres) -->
+    <link rel="stylesheet" href="css/tokens.css?v=<?= file_exists(__DIR__ . '/../../css/tokens.css') ? filemtime(__DIR__ . '/../../css/tokens.css') : time() ?>">
+
     <!-- Bibliothèque de composants (boutons, badges, champs, modales, tableaux) -->
     <link rel="stylesheet" href="css/components.css?v=<?= file_exists(__DIR__ . '/../../css/components.css') ? filemtime(__DIR__ . '/../../css/components.css') : time() ?>">
 
