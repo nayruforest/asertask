@@ -81,7 +81,7 @@ body.pos-page .main-content {
                                          onclick="if(!this.classList.contains('out-of-stock')) addToCart(<?= $product['id'] ?>, '<?= htmlspecialchars(addslashes($product['name'])) ?>', <?= $product['price'] ?>, parseInt(this.getAttribute('data-stock')))">
                                         <div class="product-info">
                                             <span class="product-name"><?= htmlspecialchars($product['name']) ?></span>
-                                            <div class="product-meta-row" style="display: flex; flex-direction: column; gap: 4px;">
+                                            <div class="product-meta-row">
                                                 <span class="product-price"><?= number_format($product['price'], 2, ',', ' ') ?> €</span>
                                                 <span class="product-stock">
                                                     <?php if ($isOutOfStock): ?>
@@ -165,7 +165,7 @@ body.pos-page .main-content {
     <section class="sales-history-section">
         <div class="sales-history-header">
             <h2><i class="fa-solid fa-clock-rotate-left"></i> Historique des Ventes</h2>
-            <form action="index.php" method="GET" class="export-form" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+            <form action="index.php" method="GET" class="export-form" target="_blank">
                 <input type="hidden" name="route" value="pos-export">
                 <select name="period" class="export-select" id="sales-period-select" onchange="filterSalesHistory()" title="Filtrer par période">
                     <option value="all" <?= ($selectedPeriod ?? 'all') === 'all' ? 'selected' : '' ?>>Tout l'historique</option>
@@ -282,9 +282,9 @@ body.pos-page .main-content {
             </div>
 
             <!-- Actions -->
-            <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--pos-border); padding-top: 15px; margin-top: 15px;">
-                <button type="button" class="btn btn-secondary" onclick="closeEditSaleModal()" style="padding: 9px 18px; border-radius: 8px; cursor: pointer; border: 1px solid var(--pos-border); background: transparent; color: var(--pos-text-muted);">Annuler</button>
-                <button type="button" class="btn btn-primary" id="btn-save-sale-edit" onclick="submitSaleUpdate()" style="padding: 9px 20px; border-radius: 8px; cursor: pointer; border: none; background: var(--pos-checkout); color: white; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+            <div class="modal-actions modal-actions-end">
+                <button type="button" class="btn btn-ghost" onclick="closeEditSaleModal()">Annuler</button>
+                <button type="button" class="btn btn-accent" id="btn-save-sale-edit" onclick="submitSaleUpdate()">
                     <i class="fa-solid fa-check"></i> <span class="btn-text">Enregistrer les modifications</span>
                 </button>
             </div>

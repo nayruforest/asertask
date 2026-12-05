@@ -24,16 +24,16 @@
                 <h2>Lien expiré ou invalide</h2>
                 <p class="subtitle">Ce lien de réinitialisation n'est plus valide ou a déjà été utilisé.</p>
 
-                <div class="alert alert-danger" style="margin-top: 1.5rem;">
+                <div class="alert alert-danger mt-5">
                     <i class="fa-solid fa-triangle-exclamation"></i> Pour des raisons de sécurité, les liens de réinitialisation expirent après 1 heure.
                 </div>
 
-                <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem;">
-                    <a href="index.php?route=forgot-password" class="btn btn-primary btn-block" style="display: flex; justify-content: center; align-items: center; gap: 8px;">
+                <div class="stack mt-6">
+                    <a href="index.php?route=forgot-password" class="btn btn-primary btn-block">
                         <i class="fa-solid fa-rotate-right"></i>
                         <span>Demander un nouveau lien</span>
                     </a>
-                    <a href="index.php?route=login" class="forgot-pass-link" style="text-align: center;">
+                    <a href="index.php?route=login" class="forgot-pass-link text-center">
                         <i class="fa-solid fa-arrow-left-long"></i> Retour à la connexion
                     </a>
                 </div>
@@ -66,13 +66,13 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block" id="reset-submit" style="margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary btn-block mt-5" id="reset-submit">
                         <span>Enregistrer le mot de passe</span>
                         <i class="fa-solid fa-check"></i>
                     </button>
                 </form>
 
-                <div style="margin-top: 2rem; text-align: center;">
+                <div class="text-center mt-6">
                     <a href="index.php?route=login" class="forgot-pass-link">
                         <i class="fa-solid fa-arrow-left-long"></i> Retour à la connexion
                     </a>

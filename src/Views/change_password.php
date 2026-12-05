@@ -44,13 +44,13 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block" id="change-password-submit" style="margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary btn-block mt-5" id="change-password-submit">
                     <span>Changer le mot de passe</span>
                     <i class="fa-solid fa-key"></i>
                 </button>
             </form>
 
-            <div style="margin-top: 1.5rem; text-align: center;">
+            <div class="text-center mt-5">
                 <a href="index.php?route=logout" class="forgot-pass-link"><i class="fa-solid fa-arrow-left-long"></i> Se déconnecter</a>
             </div>
 
