@@ -50,7 +50,7 @@ function closeModal(id) {
  */
 function openAddTaskModal(parentId = null, parentTitle = '') {
     if (window.currentUserRole > 2) {
-        alert("Vous n'avez pas les autorisations nécessaires pour créer des tâches.");
+        showAppToast("Vous n'avez pas les autorisations nécessaires pour créer des tâches.", "warning");
         return;
     }
 
@@ -111,7 +111,7 @@ function openAddTaskModal(parentId = null, parentTitle = '') {
 
 function openEditTaskModal(task) {
     if (window.currentUserRole > 2) {
-        alert("Vous n'avez pas les autorisations nécessaires pour modifier des tâches.");
+        showAppToast("Vous n'avez pas les autorisations nécessaires pour modifier des tâches.", "warning");
         return;
     }
 
@@ -377,7 +377,7 @@ function updateTaskStatus(taskId, newStatus) {
         .then(data => {
             if (!data.success) {
                 if (select) select.className = oldClass;
-                alert("Erreur : " + data.message);
+                flashToast("Erreur : " + data.message, "error");
                 // Recharger pour restaurer l'état réel de la base
                 window.location.reload();
                 return;
@@ -411,7 +411,7 @@ function updateTaskStatus(taskId, newStatus) {
         .catch(err => {
             console.error(err);
             if (select) select.className = oldClass;
-            alert("Une erreur de communication est survenue.");
+            flashToast("Une erreur de communication est survenue.", "error");
             window.location.reload();
         });
 }
@@ -486,7 +486,7 @@ function initUserForm() {
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert("Compte créé avec succès !");
+                    flashToast("Compte créé avec succès !", "success");
                     closeModal("user-modal");
                     window.location.reload();
                 } else {
@@ -509,13 +509,19 @@ function initUserForm() {
 /**
  * Supprime une tâche (et ses sous-tâches en cascade grâce à la base de données)
  */
-function deleteTask(taskId) {
+async function deleteTask(taskId) {
     if (window.currentUserRole > 2) {
-        alert("Vous n'avez pas les autorisations nécessaires pour supprimer des tâches.");
+        showAppToast("Vous n'avez pas les autorisations nécessaires pour supprimer des tâches.", "warning");
         return;
     }
 
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette tâche ? Cette action est irréversible et supprimera également toutes les sous-tâches associées.")) {
+    const confirmed = await confirmDialog({
+        title: "Supprimer la tâche ?",
+        message: "Cette action est irréversible et supprimera également toutes les sous-tâches associées.",
+        confirmLabel: "Supprimer",
+        danger: true
+    });
+    if (!confirmed) {
         return;
     }
 
@@ -530,22 +536,29 @@ function deleteTask(taskId) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
+            flashToast("Tâche supprimée.", "success");
             window.location.reload();
         } else {
-            alert("Erreur : " + data.message);
+            showAppToast("Erreur : " + data.message, "error");
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Une erreur est survenue lors de la suppression.");
+        showAppToast("Une erreur est survenue lors de la suppression.", "error");
     });
 }
 
 /**
  * Supprime un utilisateur après confirmation.
  */
-function deleteUser(userId, userName) {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement le compte de ${userName} ?`)) {
+async function deleteUser(userId, userName) {
+    const confirmed = await confirmDialog({
+        title: "Supprimer le compte ?",
+        message: `Le compte de ${userName} sera supprimé définitivement.`,
+        confirmLabel: "Supprimer le compte",
+        danger: true
+    });
+    if (!confirmed) {
         return;
     }
 
@@ -560,15 +573,15 @@ function deleteUser(userId, userName) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert("Compte supprimé avec succès !");
+            flashToast("Compte supprimé avec succès !", "success");
             window.location.reload();
         } else {
-            alert(data.message);
+            showAppToast(data.message, "error");
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Erreur de communication avec le serveur.");
+        showAppToast("Erreur de communication avec le serveur.", "error");
     });
 }
 
@@ -588,16 +601,16 @@ function updateUserPole(userId, poleId) {
     .then(response => response.json())
     .then(data => {
         if (!data.success) {
-            alert("Erreur : " + data.message);
+            flashToast("Erreur : " + data.message, "error");
             window.location.reload();
         } else {
-            console.log("Pôle mis à jour avec succès !");
+            flashToast("Pôle mis à jour.", "success");
             window.location.reload();
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Erreur de communication avec le serveur.");
+        flashToast("Erreur de communication avec le serveur.", "error");
         window.location.reload();
     });
 }
@@ -605,8 +618,14 @@ function updateUserPole(userId, poleId) {
 /**
  * Supprime un événement en AJAX.
  */
-function deleteEvent(eventId, eventTitle) {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement l'événement "${eventTitle}" ? Cette action est irréversible et supprimera également toutes ses tâches et fichiers associés.`)) {
+async function deleteEvent(eventId, eventTitle) {
+    const confirmed = await confirmDialog({
+        title: "Supprimer l'événement ?",
+        message: `L'événement « ${eventTitle} » sera supprimé définitivement, avec toutes ses tâches et fichiers associés. Cette action est irréversible.`,
+        confirmLabel: "Supprimer l'événement",
+        danger: true
+    });
+    if (!confirmed) {
         return;
     }
 
@@ -621,15 +640,15 @@ function deleteEvent(eventId, eventTitle) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert("Événement supprimé avec succès !");
+            flashToast("Événement supprimé avec succès !", "success");
             window.location.href = "index.php?route=dashboard";
         } else {
-            alert("Erreur : " + data.message);
+            showAppToast("Erreur : " + data.message, "error");
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Erreur de communication avec le serveur.");
+        showAppToast("Erreur de communication avec le serveur.", "error");
     });
 }
 

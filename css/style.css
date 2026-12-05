@@ -1559,3 +1559,214 @@ a:hover {
     border-color: var(--primary);
     color: var(--primary);
 }
+
+/* -----------------------------------------------------------------------------
+ * TOASTS & DIALOGUE DE CONFIRMATION (js/ui.js)
+ * Remplacent les alert() / confirm() natifs du navigateur.
+ * ----------------------------------------------------------------------------- */
+.app-toast-stack {
+    position: fixed;
+    top: calc(var(--header-height, 70px) + 1rem);
+    right: 1.25rem;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(380px, calc(100vw - 2.5rem));
+    pointer-events: none;
+}
+
+.app-toast {
+    --toast-accent: var(--primary, #38bdf8);
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 0.9rem 0.9rem 1rem;
+    background: var(--bg-card, #1c2742);
+    border: 1px solid var(--border-color, #2a3654);
+    border-left: 4px solid var(--toast-accent);
+    border-radius: var(--radius-md, 12px);
+    box-shadow: var(--shadow-md);
+    color: var(--text-primary, #ffffff);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    animation: appToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-toast.is-leaving {
+    animation: appToastOut 0.2s ease-in forwards;
+}
+
+.app-toast-success { --toast-accent: var(--success, #34d399); }
+.app-toast-error   { --toast-accent: var(--danger, #f87171); }
+.app-toast-warning { --toast-accent: var(--warning, #fbbf24); }
+.app-toast-info    { --toast-accent: var(--primary, #38bdf8); }
+
+.app-toast-icon {
+    color: var(--toast-accent);
+    font-size: 1.15rem;
+    margin-top: 0.05rem;
+    flex-shrink: 0;
+}
+
+.app-toast-message {
+    flex: 1;
+    word-break: break-word;
+}
+
+.app-toast-close {
+    background: none;
+    border: none;
+    color: var(--text-muted, #7b8db0);
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0.1rem 0.25rem;
+    border-radius: var(--radius-sm, 8px);
+    transition: var(--transition);
+}
+
+.app-toast-close:hover {
+    color: var(--text-primary, #ffffff);
+}
+
+@keyframes appToastIn {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes appToastOut {
+    to { opacity: 0; transform: translateX(24px); }
+}
+
+.app-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(12, 18, 34, 0.75);
+    backdrop-filter: blur(8px);
+    animation: appFadeIn 0.18s ease-out;
+}
+
+.app-dialog-overlay.is-leaving {
+    animation: appFadeOut 0.18s ease-in forwards;
+}
+
+.app-dialog {
+    width: 100%;
+    max-width: 440px;
+    padding: 2rem 2rem 1.75rem;
+    text-align: center;
+    background: var(--bg-sidebar, #161f33);
+    border: 1px solid var(--border-color, #2a3654);
+    border-radius: var(--radius-lg, 20px);
+    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.6);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-dialog-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    background: var(--primary-light, rgba(56, 189, 248, 0.12));
+    color: var(--primary, #38bdf8);
+}
+
+.app-dialog-danger .app-dialog-icon {
+    background: var(--danger-bg, rgba(248, 113, 113, 0.15));
+    color: var(--danger, #f87171);
+}
+
+.app-dialog-title {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    color: var(--text-primary, #ffffff);
+    margin-bottom: 0.6rem;
+}
+
+.app-dialog-message {
+    color: var(--text-muted, #7b8db0);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    word-break: break-word;
+}
+
+.app-dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+}
+
+.app-dialog-actions .btn {
+    min-width: 120px;
+}
+
+.btn-danger-solid {
+    background: var(--danger, #f87171);
+    color: #0c1222;
+    font-weight: 700;
+}
+
+.btn-danger-solid:hover {
+    background: #ef4444;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(248, 113, 113, 0.35);
+}
+
+.app-dialog .btn:focus-visible,
+.app-toast-close:focus-visible {
+    outline: 2px solid var(--primary, #38bdf8);
+    outline-offset: 2px;
+}
+
+@keyframes appFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes appFadeOut {
+    to { opacity: 0; }
+}
+
+@media (max-width: 600px) {
+    .app-toast-stack {
+        top: auto;
+        bottom: 1rem;
+        right: 50%;
+        transform: translateX(50%);
+    }
+
+    .app-dialog {
+        padding: 1.5rem 1.25rem 1.25rem;
+    }
+
+    .app-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .app-dialog-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-toast,
+    .app-toast.is-leaving,
+    .app-dialog,
+    .app-dialog-overlay,
+    .app-dialog-overlay.is-leaving {
+        animation: none;
+    }
+}
