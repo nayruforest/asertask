@@ -5,11 +5,11 @@
 
 /* --- Écran : Corps de page & Conteneur --- */
 .pos-report-page {
-    background-color: #f0f2f5;
+    background-color: var(--report-page-bg);
     margin: 0;
     padding: 0;
-    color: #1f2937;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--report-text);
+    font-family: var(--font-report);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -21,13 +21,13 @@
 
 /* --- Barre d'outils écran (Masquée à l'impression) --- */
 .report-screen-toolbar {
-    background: #107c41; /* Vert emblématique Excel */
-    color: #ffffff;
+    background: var(--report-brand); /* Vert emblématique Excel */
+    color: var(--report-on-brand);
     padding: 12px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 10px var(--report-black-a15);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -43,8 +43,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.15);
-    color: #ffffff;
+    background: var(--report-white-a15);
+    color: var(--report-on-brand);
     text-decoration: none;
     padding: 7px 14px;
     border-radius: 6px;
@@ -54,8 +54,8 @@
 }
 
 .report-back-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
-    color: #ffffff;
+    background: var(--report-white-a25);
+    color: var(--report-on-brand);
 }
 
 .report-title-badge {
@@ -74,7 +74,7 @@
 /* Commutateur de Période (Quotidien / Hebdomadaire) */
 .report-period-pills {
     display: inline-flex;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--report-black-a20);
     padding: 3px;
     border-radius: 8px;
     gap: 3px;
@@ -88,20 +88,20 @@
     border-radius: 6px;
     font-size: 12.5px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--report-white-a85);
     text-decoration: none;
     transition: all 0.2s ease;
 }
 
 .period-pill:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
+    color: var(--report-on-brand);
+    background: var(--report-white-a12);
 }
 
 .period-pill.active {
-    background: #ffffff;
-    color: #107c41;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    background: var(--report-surface);
+    color: var(--report-brand);
+    box-shadow: 0 1px 4px var(--report-black-a15);
 }
 
 /* Contrôles de navigation de période */
@@ -109,7 +109,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--report-white-a12);
     padding: 4px 8px;
     border-radius: 6px;
 }
@@ -118,7 +118,7 @@
     font-size: 13px;
     font-weight: 500;
     margin: 0;
-    color: #ffffff;
+    color: var(--report-on-brand);
 }
 
 .btn-period-nav {
@@ -127,8 +127,8 @@
     justify-content: center;
     width: 26px;
     height: 26px;
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
+    background: var(--report-white-a18);
+    color: var(--report-on-brand);
     border-radius: 4px;
     text-decoration: none;
     font-size: 11px;
@@ -136,16 +136,16 @@
 }
 
 .btn-period-nav:hover {
-    background: rgba(255, 255, 255, 0.32);
-    color: #ffffff;
+    background: var(--report-white-a32);
+    color: var(--report-on-brand);
 }
 
 .btn-period-quick {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
+    background: var(--report-white-a18);
+    color: var(--report-on-brand);
     border-radius: 4px;
     padding: 4px 8px;
     text-decoration: none;
@@ -155,17 +155,17 @@
 }
 
 .btn-period-quick:hover {
-    background: rgba(255, 255, 255, 0.32);
-    color: #ffffff;
+    background: var(--report-white-a32);
+    color: var(--report-on-brand);
 }
 
 .report-week-range-badge {
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: var(--report-black-a20);
+    border: 1px solid var(--report-white-a15);
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 11px;
-    color: #ffffff;
+    color: var(--report-on-brand);
     font-weight: 500;
     letter-spacing: 0.2px;
 }
@@ -174,7 +174,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--report-white-a12);
     padding: 4px 10px;
     border-radius: 6px;
 }
@@ -186,12 +186,12 @@
 }
 
 .report-date-input {
-    background: #ffffff;
-    border: 1px solid #d1d5db;
+    background: var(--report-surface);
+    border: 1px solid var(--report-border-input);
     border-radius: 4px;
     padding: 5px 10px;
     font-size: 13px;
-    color: #111827;
+    color: var(--report-text-strong);
     font-weight: 600;
     outline: none;
 }
@@ -217,42 +217,42 @@
 }
 
 .btn-report-print {
-    background: #ffffff;
-    color: #107c41;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    background: var(--report-surface);
+    color: var(--report-brand);
+    box-shadow: 0 1px 3px var(--report-black-a10);
 }
 
 .btn-report-print:hover {
-    background: #f8fafc;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    background: var(--report-surface-alt);
+    box-shadow: 0 2px 6px var(--report-black-a15);
     transform: translateY(-1px);
 }
 
 .btn-report-export {
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: var(--report-white-a18);
+    color: var(--report-on-brand);
+    border: 1px solid var(--report-white-a30);
 }
 
 .btn-report-export:hover {
-    background: rgba(255, 255, 255, 0.28);
-    color: #ffffff;
+    background: var(--report-white-a28);
+    color: var(--report-on-brand);
 }
 
 /* --- Feuille de style "Feuilleur Excel" --- */
 .excel-workbook {
     max-width: 1300px;
     margin: 24px auto 40px auto;
-    background: #ffffff;
+    background: var(--report-surface);
     padding: 30px 36px;
-    border: 1px solid #dcdfe4;
+    border: 1px solid var(--report-border-sheet);
     border-radius: 4px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 18px var(--report-black-a06);
 }
 
 /* En-tête de la feuille de calcul */
 .excel-sheet-header {
-    border-bottom: 2px solid #107c41;
+    border-bottom: 2px solid var(--report-brand);
     padding-bottom: 16px;
     margin-bottom: 20px;
 }
@@ -268,17 +268,17 @@
     height: 52px;
     object-fit: contain;
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--report-surface);
     padding: 2px;
-    border: 1px solid #dcdfe4;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--report-border-sheet);
+    box-shadow: 0 2px 6px var(--report-black-a08);
     flex-shrink: 0;
 }
 
 .excel-sheet-title {
     font-size: 20px;
     font-weight: 800;
-    color: #107c41;
+    color: var(--report-brand);
     margin: 0 0 6px 0;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -289,13 +289,13 @@
 
 .excel-sheet-subtitle {
     font-size: 13px;
-    color: #6b7280;
+    color: var(--report-text-muted);
     margin: 0;
 }
 
 .excel-meta-box {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
+    background: var(--report-surface-muted);
+    border: 1px solid var(--report-border);
     border-radius: 6px;
     padding: 8px 14px;
     font-size: 12px;
@@ -304,7 +304,7 @@
 }
 
 .excel-meta-box strong {
-    color: #111827;
+    color: var(--report-text-strong);
 }
 
 /* KPI Summary Cards */
@@ -316,9 +316,9 @@
 }
 
 .excel-kpi-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-left: 4px solid #107c41;
+    background: var(--report-surface-alt);
+    border: 1px solid var(--report-border-slate);
+    border-left: 4px solid var(--report-brand);
     border-radius: 4px;
     padding: 10px 14px;
     display: flex;
@@ -326,29 +326,29 @@
 }
 
 .excel-kpi-card.kpi-accent {
-    border-left-color: #2563eb;
+    border-left-color: var(--report-info);
 }
 
 .excel-kpi-card.kpi-warning {
-    border-left-color: #f59e0b;
+    border-left-color: var(--report-warning);
 }
 
 .excel-kpi-card.kpi-purple {
-    border-left-color: #8b5cf6;
+    border-left-color: var(--report-purple);
 }
 
 .excel-kpi-label {
     font-size: 11px;
     text-transform: uppercase;
     font-weight: 600;
-    color: #64748b;
+    color: var(--report-text-slate-soft);
     letter-spacing: 0.5px;
 }
 
 .excel-kpi-value {
     font-size: 18px;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--report-text-heading);
     margin-top: 4px;
     font-variant-numeric: tabular-nums;
 }
@@ -357,8 +357,8 @@
 .excel-table-container {
     overflow-x: auto;
     margin-bottom: 24px;
-    border: 1px solid #d4d4d4;
-    background: #ffffff;
+    border: 1px solid var(--report-border-grid);
+    background: var(--report-surface);
 }
 
 .excel-table {
@@ -372,26 +372,26 @@
 
 /* En-têtes du tableau style Excel */
 .excel-table th {
-    background-color: #107c41;
-    color: #ffffff;
+    background-color: var(--report-brand);
+    color: var(--report-on-brand);
     font-weight: 700;
     text-align: center;
     padding: 8px 6px;
-    border: 1px solid #0e6c38;
+    border: 1px solid var(--report-brand-border);
     white-space: nowrap;
     user-select: none;
 }
 
 .excel-table th.col-sub {
     font-size: 11px;
-    background-color: #0d6535;
+    background-color: var(--report-brand-dark);
 }
 
 /* Cellules */
 .excel-table td {
-    border: 1px solid #dcdcdc;
+    border: 1px solid var(--report-border-cell);
     padding: 6px 8px;
-    color: #1f2937;
+    color: var(--report-text);
     vertical-align: middle;
 }
 
@@ -401,20 +401,20 @@
 .excel-table .text-right { text-align: right; }
 
 /* Largeurs spécifiques */
-.col-num { width: 35px; background-color: #f9fafb; color: #9ca3af; font-size: 11px; font-weight: 600; text-align: center; border-right: 1px solid #d1d5db; }
-.col-id { width: 50px; text-align: center; font-weight: 600; color: #6b7280; }
+.col-num { width: 35px; background-color: var(--report-surface-muted); color: var(--report-text-subtle); font-size: 11px; font-weight: 600; text-align: center; border-right: 1px solid var(--report-border-input); }
+.col-id { width: 50px; text-align: center; font-weight: 600; color: var(--report-text-muted); }
 .col-category { width: 110px; font-weight: 500; }
-.col-name { min-width: 200px; font-weight: 600; color: #111827; }
+.col-name { min-width: 200px; font-weight: 600; color: var(--report-text-strong); }
 .col-price { width: 75px; text-align: right; }
-.col-initial { width: 85px; text-align: center; background-color: #fafafa; }
+.col-initial { width: 85px; text-align: center; background-color: var(--report-surface-soft); }
 .col-sold { width: 75px; text-align: center; font-weight: 700; }
-.col-sold.has-sales { background-color: #e8f5e9; color: #1b5e20; }
+.col-sold.has-sales { background-color: var(--report-success-bg); color: var(--report-success-text); }
 .col-ca { width: 90px; text-align: right; font-weight: 700; }
 .col-stock-sys { width: 90px; text-align: center; font-weight: 700; }
-.col-stock-sys.stock-out { background-color: #fee2e2; color: #991b1b; }
-.col-stock-sys.stock-low { background-color: #fef3c7; color: #92400e; }
-.col-count-phys { width: 95px; text-align: center; background-color: #ffffff; }
-.col-diff { width: 75px; text-align: center; background-color: #fcfcfc; }
+.col-stock-sys.stock-out { background-color: var(--report-danger-bg); color: var(--report-danger-text); }
+.col-stock-sys.stock-low { background-color: var(--report-warning-bg); color: var(--report-warning-text); }
+.col-count-phys { width: 95px; text-align: center; background-color: var(--report-surface); }
+.col-diff { width: 75px; text-align: center; background-color: var(--report-surface-faint); }
 .col-notes { min-width: 120px; }
 
 /* Cadre pour comptage manuel physique (feuille imprimable) */
@@ -422,8 +422,8 @@
     display: inline-block;
     width: 65px;
     height: 22px;
-    border: 1px dashed #9ca3af;
-    background: #ffffff;
+    border: 1px dashed var(--report-text-subtle);
+    background: var(--report-surface);
     border-radius: 2px;
 }
 
@@ -431,29 +431,29 @@
     display: inline-block;
     width: 50px;
     height: 22px;
-    border-bottom: 1px solid #9ca3af;
+    border-bottom: 1px solid var(--report-text-subtle);
 }
 
 /* Ligne de sous-total de catégorie */
 .excel-category-header td {
-    background-color: #e8f4ec !important;
-    color: #14532d !important;
+    background-color: var(--report-category-bg) !important;
+    color: var(--report-category-text) !important;
     font-weight: 700 !important;
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.5px;
-    border-top: 2px solid #bbf7d0;
-    border-bottom: 1px solid #bbf7d0;
+    border-top: 2px solid var(--report-category-border);
+    border-bottom: 1px solid var(--report-category-border);
     padding: 6px 10px;
 }
 
 /* Ligne de total général */
 .excel-total-row td {
-    background-color: #f1f5f9 !important;
+    background-color: var(--report-surface-total) !important;
     font-weight: 800 !important;
-    color: #0f172a !important;
-    border-top: 2px solid #107c41 !important;
-    border-bottom: 3px double #107c41 !important;
+    color: var(--report-text-heading) !important;
+    border-top: 2px solid var(--report-brand) !important;
+    border-bottom: 3px double var(--report-brand) !important;
     padding: 8px !important;
     font-size: 12px !important;
 }
@@ -465,7 +465,7 @@
 
 /* Hover de ligne (écran uniquement) */
 .excel-table tbody tr:not(.excel-category-header):not(.excel-total-row):hover td:not(.col-num) {
-    background-color: #f8fafc;
+    background-color: var(--report-surface-alt);
 }
 
 /* --- Section Bas de page : Encaissements & Signatures --- */
@@ -478,15 +478,15 @@
 }
 
 .excel-sub-box {
-    background: #ffffff;
-    border: 1px solid #d4d4d4;
+    background: var(--report-surface);
+    border: 1px solid var(--report-border-grid);
     border-radius: 4px;
     overflow: hidden;
 }
 
 .excel-sub-box-title {
-    background-color: #107c41;
-    color: #ffffff;
+    background-color: var(--report-brand);
+    color: var(--report-on-brand);
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
@@ -505,11 +505,11 @@
 }
 
 .excel-payment-table th {
-    background-color: #f8fafc;
-    color: #475569;
+    background-color: var(--report-surface-alt);
+    color: var(--report-text-slate-muted);
     font-weight: 600;
     padding: 6px 10px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--report-border-slate);
     text-align: left;
     font-size: 11px;
     text-transform: uppercase;
@@ -517,13 +517,13 @@
 
 .excel-payment-table td {
     padding: 7px 10px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--report-surface-total);
 }
 
 .excel-payment-table .total-pay-row td {
-    background-color: #f8fafc;
+    background-color: var(--report-surface-alt);
     font-weight: 800;
-    border-top: 2px solid #cbd5e1;
+    border-top: 2px solid var(--report-border-slate-strong);
     border-bottom: none;
 }
 
@@ -536,10 +536,10 @@
 }
 
 .signature-card {
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed var(--report-border-slate-strong);
     border-radius: 4px;
     padding: 10px;
-    background: #fafafa;
+    background: var(--report-surface-soft);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -549,26 +549,26 @@
 .signature-role {
     font-size: 11px;
     font-weight: 700;
-    color: #334155;
+    color: var(--report-text-slate);
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--report-border-slate);
     padding-bottom: 4px;
     margin-bottom: 6px;
 }
 
 .signature-fields {
     font-size: 11px;
-    color: #64748b;
+    color: var(--report-text-slate-soft);
     line-height: 1.5;
 }
 
 .signature-area {
     margin-top: 8px;
-    border-top: 1px dotted #94a3b8;
+    border-top: 1px dotted var(--report-text-slate-faint);
     padding-top: 4px;
     font-size: 10px;
-    color: #94a3b8;
+    color: var(--report-text-slate-faint);
     text-align: right;
     font-style: italic;
 }
@@ -577,9 +577,9 @@
 .excel-footer-note {
     margin-top: 20px;
     padding-top: 12px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--report-border);
     font-size: 11px;
-    color: #9ca3af;
+    color: var(--report-text-subtle);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -602,8 +602,8 @@
     }
 
     body, .pos-report-page {
-        background: #ffffff !important;
-        color: #000000 !important;
+        background: var(--report-surface) !important;
+        color: var(--report-print-ink) !important;
         font-size: 9.5pt !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -632,13 +632,13 @@
     .excel-sheet-header {
         margin-bottom: 10px !important;
         padding-bottom: 8px !important;
-        border-bottom: 2px solid #107c41 !important;
+        border-bottom: 2px solid var(--report-brand) !important;
     }
 
     .report-brand-logo {
         width: 44px !important;
         height: 44px !important;
-        border: 1px solid #777777 !important;
+        border: 1px solid var(--report-print-border) !important;
     }
 
     .excel-sheet-title {
@@ -661,7 +661,7 @@
 
     /* Tableau imprimé */
     .excel-table-container {
-        border: 1px solid #555555 !important;
+        border: 1px solid var(--report-print-border-strong) !important;
         margin-bottom: 14px !important;
         overflow: visible !important;
     }
@@ -685,40 +685,40 @@
     }
 
     .excel-table th {
-        background-color: #107c41 !important;
-        color: #ffffff !important;
-        border: 1px solid #333333 !important;
+        background-color: var(--report-brand) !important;
+        color: var(--report-on-brand) !important;
+        border: 1px solid var(--report-print-border-header) !important;
         padding: 4px 4px !important;
     }
 
     .excel-table td {
-        border: 1px solid #777777 !important;
+        border: 1px solid var(--report-print-border) !important;
         padding: 3.5px 5px !important;
-        color: #000000 !important;
+        color: var(--report-print-ink) !important;
     }
 
     .excel-category-header td {
-        background-color: #e2f0d9 !important;
-        color: #14532d !important;
-        border-top: 1.5px solid #107c41 !important;
-        border-bottom: 1px solid #107c41 !important;
+        background-color: var(--report-print-category-bg) !important;
+        color: var(--report-category-text) !important;
+        border-top: 1.5px solid var(--report-brand) !important;
+        border-bottom: 1px solid var(--report-brand) !important;
         font-weight: bold !important;
     }
 
     .excel-total-row td {
-        background-color: #e9ecef !important;
-        border-top: 2px solid #000000 !important;
-        border-bottom: 3px double #000000 !important;
+        background-color: var(--report-print-total-bg) !important;
+        border-top: 2px solid var(--report-print-ink) !important;
+        border-bottom: 3px double var(--report-print-ink) !important;
         font-weight: bold !important;
     }
 
     .phys-input-box {
-        border: 1px solid #555555 !important;
+        border: 1px solid var(--report-print-border-strong) !important;
         height: 18px !important;
     }
 
     .diff-box {
-        border-bottom: 1px solid #555555 !important;
+        border-bottom: 1px solid var(--report-print-border-strong) !important;
         height: 18px !important;
     }
 
@@ -730,12 +730,12 @@
     }
 
     .excel-sub-box {
-        border: 1px solid #555555 !important;
+        border: 1px solid var(--report-print-border-strong) !important;
     }
 
     .excel-sub-box-title {
-        background-color: #107c41 !important;
-        color: #ffffff !important;
+        background-color: var(--report-brand) !important;
+        color: var(--report-on-brand) !important;
         padding: 5px 8px !important;
         font-size: 9.5pt !important;
     }
@@ -747,14 +747,14 @@
     }
 
     .signature-card {
-        border: 1px solid #777777 !important;
-        background: #ffffff !important;
+        border: 1px solid var(--report-print-border) !important;
+        background: var(--report-surface) !important;
         min-height: 95px !important;
     }
 
     .excel-footer-note {
         font-size: 8pt !important;
-        color: #555555 !important;
+        color: var(--report-print-border-strong) !important;
         margin-top: 10px !important;
     }
 }

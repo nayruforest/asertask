@@ -26,7 +26,7 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
         </div>
         <div class="pos-stats">
             <div class="stat-card">
-                <div class="stat-icon" style="color: var(--pos-card);"><i class="fa-solid fa-boxes-stacked"></i></div>
+                <div class="stat-icon" style="color: var(--primary);"><i class="fa-solid fa-boxes-stacked"></i></div>
                 <div class="stat-info">
                     <span class="stat-label">Total Produits</span>
                     <span class="stat-value" id="total-stat-val"><?= count($products) ?></span>
@@ -41,14 +41,14 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
             }
             ?>
             <div class="stat-card">
-                <div class="stat-icon" style="color: var(--pos-danger);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-icon" style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i></div>
                 <div class="stat-info">
                     <span class="stat-label">En Rupture</span>
                     <span class="stat-value" id="rupture-stat-val"><?= $outOfStockCount ?></span>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="color: var(--pos-warning);"><i class="fa-solid fa-circle-exclamation"></i></div>
+                <div class="stat-icon" style="color: var(--warning);"><i class="fa-solid fa-circle-exclamation"></i></div>
                 <div class="stat-info">
                     <span class="stat-label">Stocks Bas</span>
                     <span class="stat-value" id="low-stat-val"><?= $lowStockCount ?></span>
@@ -208,9 +208,9 @@ $isAdmin = Src\Controllers\AuthController::isLoggedIn() && $_SESSION['user_role_
                     </div>
                 </div>
 
-                <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--pos-border); padding-top: 15px;">
-                    <button type="button" class="btn btn-secondary" onclick="closeAddProductModal()" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid var(--pos-border); background: transparent; color: var(--pos-text-muted);">Annuler</button>
-                    <button type="submit" class="btn btn-primary" id="prod-submit-btn" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; background: var(--pos-primary); color: white; font-weight: bold;">Créer le produit</button>
+                <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddProductModal()" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="prod-submit-btn" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; background: var(--primary); color: white; font-weight: bold;">Créer le produit</button>
                 </div>
             </form>
         </div>

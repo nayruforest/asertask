@@ -282,9 +282,9 @@ body.pos-page .main-content {
             </div>
 
             <!-- Actions -->
-            <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--pos-border); padding-top: 15px; margin-top: 15px;">
-                <button type="button" class="btn btn-secondary" onclick="closeEditSaleModal()" style="padding: 9px 18px; border-radius: 8px; cursor: pointer; border: 1px solid var(--pos-border); background: transparent; color: var(--pos-text-muted);">Annuler</button>
-                <button type="button" class="btn btn-primary" id="btn-save-sale-edit" onclick="submitSaleUpdate()" style="padding: 9px 20px; border-radius: 8px; cursor: pointer; border: none; background: var(--pos-checkout); color: white; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+            <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 15px;">
+                <button type="button" class="btn btn-secondary" onclick="closeEditSaleModal()" style="padding: 9px 18px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);">Annuler</button>
+                <button type="button" class="btn btn-primary" id="btn-save-sale-edit" onclick="submitSaleUpdate()" style="padding: 9px 20px; border-radius: 8px; cursor: pointer; border: none; background: var(--secondary); color: white; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
                     <i class="fa-solid fa-check"></i> <span class="btn-text">Enregistrer les modifications</span>
                 </button>
             </div>

@@ -12,13 +12,13 @@ function showToast(message, isError = false) {
     msgEl.textContent = message;
     
     if (isError) {
-        toast.style.borderColor = 'var(--pos-danger)';
+        toast.style.borderColor = 'var(--danger)';
         icon.className = 'fa-solid fa-circle-exclamation';
-        icon.style.color = 'var(--pos-danger)';
+        icon.style.color = 'var(--danger)';
     } else {
-        toast.style.borderColor = 'var(--pos-primary)';
+        toast.style.borderColor = 'var(--primary)';
         icon.className = 'fa-solid fa-circle-check';
-        icon.style.color = 'var(--pos-primary)';
+        icon.style.color = 'var(--primary)';
     }
 
     toast.classList.add('show');
