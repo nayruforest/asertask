@@ -31,7 +31,7 @@
                             <span class="event-item-title">
                                 <?= htmlspecialchars($event['title']) ?>
                                 <?php if (!empty($event['is_restricted'])): ?>
-                                    <i class="fa-solid fa-lock" style="color: var(--text-muted); margin-left: 0.25rem; font-size: 0.75rem;" title="Bureau restreint"></i>
+                                    <i class="fa-solid fa-lock event-lock-icon" title="Bureau restreint"></i>
                                 <?php endif; ?>
                             </span>
                             <span class="event-item-date">
@@ -62,7 +62,7 @@
                     <h1>
                         <?= htmlspecialchars($selectedEvent['title']) ?>
                         <?php if (!empty($selectedEvent['is_restricted'])): ?>
-                            <span class="badge badge-neutral" style="margin-left: 0.5rem; font-size: 0.8rem; background-color: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); vertical-align: middle; display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <span class="badge badge-danger event-private-badge">
                                 <i class="fa-solid fa-lock"></i> Privé (Bureau)
                             </span>
                         <?php endif; ?>
@@ -78,7 +78,7 @@
                 </div>
                 
                 <!-- Bouton d'action pour ajouter des tâches -->
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <div class="btn-group">
                     <?php if ($_SESSION['user_role_id'] <= 2): ?>
                         <button class="btn btn-primary" onclick="openAddTaskModal(null)">
                             <i class="fa-solid fa-circle-plus"></i> Ajouter une tâche
@@ -144,7 +144,7 @@
                         <span class="stat-sub">
                             <span id="kpi-tasks-sub-counts"><?= $doingTasksCount ?> en cours, <?= $todoTasksCount ?> à faire</span>
                             <?php if ($overdueTasksCount > 0): ?>
-                                <strong class="text-danger" id="kpi-overdue-alert" style="color: var(--danger-text); display: block; margin-top: 0.25rem;">
+                                <strong class="text-danger text-block mt-1" id="kpi-overdue-alert">
                                     <i class="fa-solid fa-triangle-exclamation"></i> <?= $overdueTasksCount ?> en retard !
                                 </strong>
                             <?php endif; ?>
@@ -224,13 +224,13 @@
                                 <?php endif; ?>
 
                                 <?php if (!empty($task['remark'])): ?>
-                                    <p class="task-remark" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px dashed var(--border-color);">
+                                    <p class="task-remark remark">
                                         <i class="fa-solid fa-comment-dots"></i> <strong>Remarque :</strong> <?= nl2br(htmlspecialchars($task['remark'])) ?>
                                     </p>
                                 <?php endif; ?>
 
                                 <?php if ($_SESSION['user_role_id'] <= 1 && !empty($task['admin_remark'])): ?>
-                                    <p class="task-admin-remark" style="font-size: 0.9rem; color: #f87171; margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); padding-top: 0.25rem; padding-bottom: 0.25rem;">
+                                    <p class="task-admin-remark remark remark-admin">
                                         <i class="fa-solid fa-user-shield"></i> <strong>Remarque Admin :</strong> <?= nl2br(htmlspecialchars($task['admin_remark'])) ?>
                                     </p>
                                 <?php endif; ?>
@@ -255,7 +255,7 @@
                                             <button class="btn btn-link btn-sm" onclick="openEditTaskModal(<?= htmlspecialchars(json_encode($task), ENT_QUOTES, 'UTF-8') ?>)">
                                                 <i class="fa-solid fa-pen-to-square"></i> Modifier
                                             </button>
-                                            <button class="btn btn-link btn-sm text-danger" style="color: var(--danger-text);" onclick="deleteTask(<?= $task['id'] ?>)">
+                                            <button class="btn btn-link btn-sm text-danger" onclick="deleteTask(<?= $task['id'] ?>)">
                                                 <i class="fa-solid fa-trash-can"></i> Supprimer
                                             </button>
                                         <?php endif; ?>
@@ -302,13 +302,13 @@
                                                 <?php endif; ?>
 
                                                  <?php if (!empty($subtask['remark'])): ?>
-                                                    <p class="task-remark" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px dashed var(--border-color);">
+                                                    <p class="task-remark remark remark-sm">
                                                         <i class="fa-solid fa-comment-dots"></i> <strong>Remarque :</strong> <?= nl2br(htmlspecialchars($subtask['remark'])) ?>
                                                     </p>
                                                 <?php endif; ?>
 
                                                 <?php if ($_SESSION['user_role_id'] <= 1 && !empty($subtask['admin_remark'])): ?>
-                                                    <p class="task-admin-remark" style="font-size: 0.85rem; color: #f87171; margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); padding-top: 0.25rem; padding-bottom: 0.25rem;">
+                                                    <p class="task-admin-remark remark remark-sm remark-admin">
                                                         <i class="fa-solid fa-user-shield"></i> <strong>Remarque Admin :</strong> <?= nl2br(htmlspecialchars($subtask['admin_remark'])) ?>
                                                     </p>
                                                 <?php endif; ?>
@@ -328,7 +328,7 @@
                                                             <button class="btn btn-link btn-sm" onclick="openEditTaskModal(<?= htmlspecialchars(json_encode($subtask), ENT_QUOTES, 'UTF-8') ?>)">
                                                                 <i class="fa-solid fa-pen-to-square"></i> Modifier
                                                             </button>
-                                                            <button class="btn btn-link btn-sm text-danger" style="color: var(--danger-text);" onclick="deleteTask(<?= $subtask['id'] ?>)">
+                                                            <button class="btn btn-link btn-sm text-danger" onclick="deleteTask(<?= $subtask['id'] ?>)">
                                                                 <i class="fa-solid fa-trash-can"></i> Supprimer
                                                             </button>
                                                         </div>
@@ -410,11 +410,11 @@
                     <input type="number" id="event_budget" name="budget" step="0.01" min="0" value="0.00">
                 </div>
 
-                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">
-                    <input type="checkbox" id="event_is_restricted" name="is_restricted" value="1" style="cursor: pointer; width: 1.2rem; height: 1.2rem; accent-color: var(--primary);">
-                    <label for="event_is_restricted" style="cursor: pointer; font-weight: 500; display: flex; flex-direction: column; gap: 0.15rem;">
-                        <span style="font-size: 0.9rem; color: var(--text-primary);">Événement privé (Bureau restreint)</span>
-                        <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 400;">Visible uniquement par la Présidence, la Trésorerie et le Secrétariat</small>
+                <div class="form-group form-check">
+                    <input type="checkbox" id="event_is_restricted" name="is_restricted" value="1">
+                    <label for="event_is_restricted">
+                        <span class="form-check-title">Événement privé (Bureau restreint)</span>
+                        <small class="form-hint">Visible uniquement par la Présidence, la Trésorerie et le Secrétariat</small>
                     </label>
                 </div>
 
@@ -467,8 +467,8 @@
 
                 <?php if ($_SESSION['user_role_id'] <= 1): ?>
                 <div class="form-group" id="admin-remark-group">
-                    <label for="task_admin_remark" style="color: #f87171;"><i class="fa-solid fa-user-shield"></i> Remarque Administrateur (Privé)</label>
-                    <textarea id="task_admin_remark" name="admin_remark" rows="2" placeholder="Note confidentielle visible uniquement par les administrateurs..." style="border-color: var(--danger-border); background-color: rgba(248, 113, 113, 0.08);"></textarea>
+                    <label for="task_admin_remark" class="label-danger"><i class="fa-solid fa-user-shield"></i> Remarque Administrateur (Privé)</label>
+                    <textarea id="task_admin_remark" name="admin_remark" rows="2" placeholder="Note confidentielle visible uniquement par les administrateurs..." class="field-danger"></textarea>
                 </div>
                 <?php endif; ?>
 
@@ -599,14 +599,14 @@
 <!-- 4. Modal : Gestion des Comptes -->
 <?php if ($_SESSION['user_role_id'] <= 2): ?>
 <div id="manage-users-modal" class="modal-overlay hidden">
-    <div class="modal-card" style="max-width: 800px; width: 95%;">
+    <div class="modal-card modal-lg">
         <div class="modal-header">
             <h3><i class="fa-solid fa-users-gear"></i> Gestion des comptes</h3>
             <button class="modal-close" onclick="closeModal('manage-users-modal')">&times;</button>
         </div>
         <div class="modal-body">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;">
-                <p class="text-secondary" style="font-size: 0.95rem; margin: 0;">
+            <div class="toolbar">
+                <p class="text-secondary users-modal-intro">
                     <?php if ($_SESSION['user_role_id'] === 0): ?>
                         Vous avez un accès Développeur (Super Admin) : gestion totale de l'ensemble des comptes.
                     <?php elseif ($_SESSION['user_role_id'] === 1): ?>
@@ -620,15 +620,15 @@
                 </button>
             </div>
             
-            <div style="overflow-x: auto; max-height: 400px;">
-                <table class="user-management-table">
+            <div class="table-scroll">
+                <table class="table user-management-table">
                     <thead>
                         <tr>
                             <th>Nom complet</th>
                             <th>Adresse email</th>
                             <th>Rôle</th>
                             <th>Pôle</th>
-                            <th style="width: 80px; text-align: center;">Actions</th>
+                            <th class="col-actions">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -644,7 +644,7 @@
                         ?>
                         <?php if (empty($visibleUsers)): ?>
                             <tr>
-                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                <td colspan="5" class="table-empty">
                                     Aucun compte utilisateur à gérer.
                                 </td>
                             </tr>
@@ -661,13 +661,13 @@
                                             elseif ($user['role_name'] === 'Administrateur') $roleClass = 'badge-admin';
                                             elseif ($user['role_name'] === 'Vice-Président') $roleClass = 'badge-resp';
                                         ?>
-                                        <span class="role-badge <?= $roleClass ?>" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; text-transform: uppercase;">
+                                        <span class="role-badge badge-sm <?= $roleClass ?>">
                                             <?= htmlspecialchars($user['role_name']) ?>
                                         </span>
                                     </td>
                                     <td>
                                         <?php $canEditTargetPole = ($_SESSION['user_role_id'] === 0) || ($_SESSION['user_role_id'] === 1 && !$isTargetDev); ?>
-                                        <select class="user-pole-select" onchange="updateUserPole(<?= $user['id'] ?>, this.value)" <?= !$canEditTargetPole ? 'disabled title="Compte protégé"' : '' ?> style="padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: <?= !$canEditTargetPole ? '#161f33' : '#1c2742' ?>; color: var(--text-primary); cursor: <?= !$canEditTargetPole ? 'not-allowed' : 'pointer' ?>; transition: var(--transition);">
+                                        <select class="select-sm user-pole-select" onchange="updateUserPole(<?= $user['id'] ?>, this.value)" <?= !$canEditTargetPole ? 'disabled title="Compte protégé"' : '' ?>>
                                             <?php if ($_SESSION['user_role_id'] <= 1): ?>
                                                 <option value="">-- Aucun --</option>
                                                 <?php foreach ($allPoles as $pole): ?>
@@ -688,13 +688,13 @@
                                             <?php endif; ?>
                                         </select>
                                     </td>
-                                    <td style="text-align: center;">
+                                    <td class="col-actions">
                                         <?php if ($user['id'] == $_SESSION['user_id']): ?>
                                             <button class="btn-danger-sm" disabled title="Vous ne pouvez pas supprimer votre propre compte">
                                                 <i class="fa-solid fa-trash-can"></i>
                                             </button>
                                         <?php elseif ($isTargetDev && $_SESSION['user_role_id'] !== 0): ?>
-                                            <button class="btn-danger-sm" disabled style="opacity: 0.5; cursor: not-allowed;" title="Compte Développeur protégé (immunité)">
+                                            <button class="btn-danger-sm" disabled title="Compte Développeur protégé (immunité)">
                                                 <i class="fa-solid fa-shield-halved"></i>
                                             </button>
                                         <?php else: ?>

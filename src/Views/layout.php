@@ -21,6 +21,9 @@
     <!-- Design tokens partagés (couleurs, typographie, espacements, rayons, ombres) -->
     <link rel="stylesheet" href="css/tokens.css?v=<?= file_exists(__DIR__ . '/../../css/tokens.css') ? filemtime(__DIR__ . '/../../css/tokens.css') : time() ?>">
 
+    <!-- Bibliothèque de composants (boutons, badges, champs, modales, tableaux) -->
+    <link rel="stylesheet" href="css/components.css?v=<?= file_exists(__DIR__ . '/../../css/components.css') ? filemtime(__DIR__ . '/../../css/components.css') : time() ?>">
+
     <!-- Feuille de style principale -->
     <link rel="stylesheet" href="css/style.css?v=<?= file_exists(__DIR__ . '/../../css/style.css') ? filemtime(__DIR__ . '/../../css/style.css') : time() ?>">
 
@@ -43,36 +46,38 @@
             </a>
             
             <div class="user-profile">
+                <nav class="header-nav" aria-label="Navigation principale">
                 <?php if ($viewName === 'pos'): ?>
-                    <a href="index.php?route=pos-report" class="btn btn-success btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Rapports d'inventaire imprimables (Quotidien, Hebdomadaire & Mensuel)">
+                    <a href="index.php?route=pos-report" class="btn btn-success btn-sm" title="Rapports d'inventaire imprimables (Quotidien, Hebdomadaire & Mensuel)">
                         <i class="fa-solid fa-file-excel"></i> <span>Rapports d'Inventaire</span>
                     </a>
-                    <a href="index.php?route=pos-stock" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Gestion des stocks">
+                    <a href="index.php?route=pos-stock" class="btn btn-secondary btn-sm" title="Gestion des stocks">
                         <i class="fa-solid fa-boxes-stacked"></i> <span>Gérer les Stocks</span>
                     </a>
-                    <a href="index.php?route=dashboard" class="btn btn-primary btn-sm" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;">
+                    <a href="index.php?route=dashboard" class="btn btn-primary btn-sm">
                         <i class="fa-solid fa-list-check"></i> <span>Tableau de bord</span>
                     </a>
                 <?php elseif ($viewName === 'pos_stock'): ?>
-                    <a href="index.php?route=pos-report" class="btn btn-success btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Rapports d'inventaire imprimables (Quotidien, Hebdomadaire & Mensuel)">
+                    <a href="index.php?route=pos-report" class="btn btn-success btn-sm" title="Rapports d'inventaire imprimables (Quotidien, Hebdomadaire & Mensuel)">
                         <i class="fa-solid fa-file-excel"></i> <span>Rapports d'Inventaire</span>
                     </a>
-                    <a href="index.php?route=pos" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;" title="Retour au point de vente">
+                    <a href="index.php?route=pos" class="btn btn-secondary btn-sm" title="Retour au point de vente">
                         <i class="fa-solid fa-cart-shopping"></i> <span>Point de Vente ASER</span>
                     </a>
-                    <a href="index.php?route=dashboard" class="btn btn-primary btn-sm" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;">
+                    <a href="index.php?route=dashboard" class="btn btn-primary btn-sm">
                         <i class="fa-solid fa-list-check"></i> <span>Tableau de bord</span>
                     </a>
                 <?php else: ?>
-                    <a href="index.php?route=pos" class="btn btn-primary btn-sm" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none;">
+                    <a href="index.php?route=pos" class="btn btn-primary btn-sm">
                         <i class="fa-solid fa-cart-shopping"></i> <span>Point de Vente ASER</span>
                     </a>
                 <?php endif; ?>
                 <?php if ($_SESSION['user_role_id'] <= 2 && !in_array($viewName, ['pos', 'pos_stock'])): ?>
-                    <button class="btn btn-secondary btn-sm" onclick="openModal('manage-users-modal')" style="margin-right: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('manage-users-modal')">
                         <i class="fa-solid fa-users-gear"></i> <span>Gérer les comptes</span>
                     </button>
                 <?php endif; ?>
+                </nav>
                 <div class="user-details">
                     <span class="user-name"><?= htmlspecialchars($_SESSION['user_name'] ?? '') ?></span>
                     <!-- Badge du Rôle de l'utilisateur -->
