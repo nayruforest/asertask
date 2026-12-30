@@ -11,12 +11,7 @@
     "use strict";
 
     const FLASH_KEY = "asertask:flash-toasts";
-    const ICONS = {
-        success: "fa-circle-check",
-        error: "fa-circle-exclamation",
-        warning: "fa-triangle-exclamation",
-        info: "fa-circle-info"
-    };
+    const TYPES = ["success", "error", "warning", "info"];
 
     function getToastStack() {
         let stack = document.getElementById("app-toast-stack");
@@ -45,16 +40,12 @@
      * @param {{duration?: number}} [options] durée en ms (0 = jusqu'à fermeture)
      */
     function showAppToast(message, type = "info", options = {}) {
-        if (!ICONS[type]) type = "info";
+        if (!TYPES.includes(type)) type = "info";
         const duration = options.duration ?? (type === "error" ? 6000 : 4000);
 
         const toast = document.createElement("div");
         toast.className = `app-toast app-toast-${type}`;
         toast.setAttribute("role", type === "error" ? "alert" : "status");
-
-        const icon = document.createElement("i");
-        icon.className = `fa-solid ${ICONS[type]} app-toast-icon`;
-        icon.setAttribute("aria-hidden", "true");
 
         const text = document.createElement("div");
         text.className = "app-toast-message";
@@ -64,10 +55,10 @@
         close.type = "button";
         close.className = "app-toast-close";
         close.setAttribute("aria-label", "Fermer la notification");
-        close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+        close.textContent = "×";
         close.addEventListener("click", () => dismissToast(toast));
 
-        toast.append(icon, text, close);
+        toast.append(text, close);
         getToastStack().appendChild(toast);
 
         if (duration > 0) {
@@ -129,10 +120,6 @@
             card.setAttribute("aria-labelledby", "app-dialog-title");
             card.setAttribute("aria-describedby", "app-dialog-message");
 
-            const iconWrap = document.createElement("div");
-            iconWrap.className = "app-dialog-icon";
-            iconWrap.innerHTML = `<i class="fa-solid ${danger ? "fa-trash-can" : "fa-circle-question"}" aria-hidden="true"></i>`;
-
             const title = document.createElement("h3");
             title.id = "app-dialog-title";
             title.className = "app-dialog-title";
@@ -157,7 +144,7 @@
             confirmBtn.textContent = opts.confirmLabel || (danger ? "Supprimer" : "Confirmer");
 
             actions.append(cancelBtn, confirmBtn);
-            card.append(iconWrap, title, message, actions);
+            card.append(title, message, actions);
             overlay.appendChild(card);
             document.body.appendChild(overlay);
 
@@ -198,6 +185,23 @@
         });
     }
 
+    /**
+     * Bascule entre clair et sombre et mémorise le choix sur cet appareil.
+     */
+    function toggleTheme() {
+        const root = document.documentElement;
+        const current = root.dataset.theme
+            || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        const next = current === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try {
+            localStorage.setItem("asertask:theme", next);
+        } catch (e) {
+            // Stockage indisponible : le choix vaut pour cette page seulement
+        }
+    }
+
+    window.toggleTheme = toggleTheme;
     window.showAppToast = showAppToast;
     window.flashToast = flashToast;
     window.confirmDialog = confirmDialog;

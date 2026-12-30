@@ -97,26 +97,19 @@ foreach ($products as $p) {
 <!-- Barre d'outils interactive (visible à l'écran, masquée à l'impression) -->
 <div class="report-screen-toolbar">
     <div class="report-toolbar-left">
-        <a href="index.php?route=pos" class="report-back-btn" title="Revenir au point de vente">
-            <i class="fa-solid fa-arrow-left"></i> <span>Point de vente</span>
-        </a>
-        <a href="index.php?route=pos-stock" class="report-back-btn" style="background: var(--report-white-a08);" title="Aller à la gestion des stocks">
-            <i class="fa-solid fa-boxes-stacked"></i> <span>Stocks</span>
-        </a>
-        
         <!-- Commutateur Type de Rapport : Quotidien / Hebdomadaire / Mensuel -->
         <div class="report-period-pills" title="Choisir le type d'inventaire">
             <a href="index.php?route=pos-report&period_type=daily&date=<?= urlencode($date) ?>" 
                class="period-pill <?= $periodType === 'daily' ? 'active' : '' ?>">
-                <i class="fa-solid fa-calendar-day"></i> <span>Quotidien</span>
+                <span>Quotidien</span>
             </a>
             <a href="index.php?route=pos-report&period_type=weekly&week=<?= urlencode($week) ?>" 
                class="period-pill <?= $isWeekly ? 'active' : '' ?>">
-                <i class="fa-solid fa-calendar-week"></i> <span>Hebdomadaire</span>
+                <span>Hebdomadaire</span>
             </a>
             <a href="index.php?route=pos-report&period_type=monthly&month=<?= urlencode($month) ?>" 
                class="period-pill <?= $isMonthly ? 'active' : '' ?>">
-                <i class="fa-solid fa-calendar"></i> <span>Mensuel</span>
+                <span>Mensuel</span>
             </a>
         </div>
 
@@ -128,12 +121,12 @@ foreach ($products as $p) {
             <?php if ($periodType === 'daily'): ?>
                 <!-- Sélecteur Quotidien -->
                 <a href="index.php?route=pos-report&period_type=daily&date=<?= urlencode($prevDate) ?>" class="btn-period-nav" title="Jour précédent">
-                    <i class="fa-solid fa-chevron-left"></i>
+                    ‹
                 </a>
-                <label for="report-date"><i class="fa-regular fa-calendar"></i> Date :</label>
+                <label for="report-date">Date :</label>
                 <input type="date" id="report-date" name="date" class="report-date-input" value="<?= htmlspecialchars($date) ?>" onchange="this.form.submit()">
                 <a href="index.php?route=pos-report&period_type=daily&date=<?= urlencode($nextDate) ?>" class="btn-period-nav" title="Jour suivant">
-                    <i class="fa-solid fa-chevron-right"></i>
+                    ›
                 </a>
                 <?php if ($date !== date('Y-m-d')): ?>
                     <a href="index.php?route=pos-report&period_type=daily&date=<?= date('Y-m-d') ?>" class="btn-period-quick" title="Aller à aujourd'hui">
@@ -143,12 +136,12 @@ foreach ($products as $p) {
             <?php elseif ($isWeekly): ?>
                 <!-- Sélecteur Hebdomadaire -->
                 <a href="index.php?route=pos-report&period_type=weekly&week=<?= urlencode($prevWeek) ?>" class="btn-period-nav" title="Semaine précédente">
-                    <i class="fa-solid fa-chevron-left"></i>
+                    ‹
                 </a>
-                <label for="report-week"><i class="fa-regular fa-calendar-days"></i> Semaine :</label>
+                <label for="report-week">Semaine :</label>
                 <input type="week" id="report-week" name="week" class="report-date-input" value="<?= htmlspecialchars($week) ?>" onchange="this.form.submit()">
                 <a href="index.php?route=pos-report&period_type=weekly&week=<?= urlencode($nextWeek) ?>" class="btn-period-nav" title="Semaine suivante">
-                    <i class="fa-solid fa-chevron-right"></i>
+                    ›
                 </a>
                 <span class="report-week-range-badge" title="Intervalle couvert par la semaine">
                     du <?= date('d/m', strtotime($startDate)) ?> au <?= date('d/m', strtotime($endDate)) ?>
@@ -161,12 +154,12 @@ foreach ($products as $p) {
             <?php else: ?>
                 <!-- Sélecteur Mensuel -->
                 <a href="index.php?route=pos-report&period_type=monthly&month=<?= urlencode($prevMonth) ?>" class="btn-period-nav" title="Mois précédent">
-                    <i class="fa-solid fa-chevron-left"></i>
+                    ‹
                 </a>
-                <label for="report-month"><i class="fa-regular fa-calendar"></i> Mois :</label>
+                <label for="report-month">Mois :</label>
                 <input type="month" id="report-month" name="month" class="report-date-input" value="<?= htmlspecialchars($month) ?>" onchange="this.form.submit()">
                 <a href="index.php?route=pos-report&period_type=monthly&month=<?= urlencode($nextMonth) ?>" class="btn-period-nav" title="Mois suivant">
-                    <i class="fa-solid fa-chevron-right"></i>
+                    ›
                 </a>
                 <span class="report-week-range-badge" title="Intervalle couvert par le mois">
                     du <?= date('d/m', strtotime($startDate)) ?> au <?= date('d/m', strtotime($endDate)) ?>
@@ -178,19 +171,19 @@ foreach ($products as $p) {
                 <?php endif; ?>
             <?php endif; ?>
 
-            <noscript><button type="submit" class="btn-report-action" style="padding: 4px 8px; font-size: 11px;">OK</button></noscript>
+            <noscript><button type="submit" class="btn btn-secondary">OK</button></noscript>
         </form>
     </div>
 
     <div class="report-toolbar-right">
         <!-- Bouton Téléchargement Excel CSV avec la période active -->
         <a href="index.php?route=pos-report-export&period_type=<?= urlencode($periodType) ?>&date=<?= urlencode($date) ?>&week=<?= urlencode($week) ?>&month=<?= urlencode($month) ?>" 
-           class="btn-report-action btn-report-export" 
+           class="btn btn-secondary" 
            title="Télécharger le fichier CSV formaté pour Microsoft Excel">
-            <i class="fa-solid fa-download"></i> <span>Exporter Excel (CSV)</span>
+            <span>Exporter pour Excel</span>
         </a>
-        <button type="button" class="btn-report-action btn-report-print" onclick="window.print()" title="Imprimer ou enregistrer en PDF (A4 Paysage)">
-            <i class="fa-solid fa-print"></i> <span>Imprimer la Grille</span>
+        <button type="button" class="btn btn-primary" onclick="window.print()" title="Imprimer ou enregistrer en PDF (A4 Paysage)">
+            <span>Imprimer</span>
         </button>
     </div>
 </div>
@@ -202,11 +195,10 @@ foreach ($products as $p) {
     <header class="excel-sheet-header">
         <div class="excel-header-top">
             <div style="display: flex; align-items: center; gap: 16px;">
-                <img src="css/images.png?v=<?= file_exists(__DIR__ . '/../../css/images.png') ? filemtime(__DIR__ . '/../../css/images.png') : time() ?>" alt="Logo ASER" class="report-brand-logo">
+                <svg viewBox="0 0 400 400" class="report-brand-logo" aria-hidden="true"><use href="#gyro"/></svg>
                 <div>
                     <h1 class="excel-sheet-title">
-                        <i class="fa-solid fa-table-cells"></i>
-                        RAPPORT <?= $labels['title'] ?> D'INVENTAIRE ET DE CLÔTURE DE CAISSE
+                        Rapport <?= mb_strtolower($labels['title']) ?> d'inventaire et de clôture de caisse
                     </h1>
                     <p class="excel-sheet-subtitle">
                         Association ASER — Système Point de Vente & <?= $labels['subtitle'] ?>
@@ -227,15 +219,15 @@ foreach ($products as $p) {
             <span class="excel-kpi-label">Chiffre d'Affaires <?= $labels['kpiRevenue'] ?></span>
             <span class="excel-kpi-value"><?= number_format($totalRevenue, 2, ',', ' ') ?> €</span>
         </div>
-        <div class="excel-kpi-card kpi-accent">
+        <div class="excel-kpi-card">
             <span class="excel-kpi-label">Articles Vendus <?= $labels['kpiSold'] ?></span>
             <span class="excel-kpi-value"><?= number_format($totalSoldQty, 0, ',', ' ') ?> unités</span>
         </div>
-        <div class="excel-kpi-card kpi-warning">
+        <div class="excel-kpi-card">
             <span class="excel-kpi-label">Références en Catalogue</span>
             <span class="excel-kpi-value"><?= count($products) ?> articles</span>
         </div>
-        <div class="excel-kpi-card kpi-purple">
+        <div class="excel-kpi-card">
             <span class="excel-kpi-label">Transactions <?= $labels['kpiTransactions'] ?></span>
             <span class="excel-kpi-value"><?= $totalTransactions ?> ventes</span>
         </div>
@@ -274,7 +266,7 @@ foreach ($products as $p) {
                     ?>
                         <!-- Ligne séparatrice de catégorie style Excel -->
                         <tr class="excel-category-header">
-                            <td class="col-num"><i class="fa-solid fa-folder-open" style="font-size: 10px;"></i></td>
+                            <td class="col-num"></td>
                             <td colspan="11">
                                 <strong>Catégorie : <?= htmlspecialchars($categoryName) ?></strong> 
                                 <span style="font-weight: normal; font-size: 10px; margin-left: 8px;">(<?= count($catItems) ?> produit<?= count($catItems) > 1 ? 's' : '' ?>)</span>
@@ -320,7 +312,7 @@ foreach ($products as $p) {
                 <tr class="excel-total-row">
                     <td class="col-num">∑</td>
                     <td colspan="3" class="col-total-label">
-                        TOTAL GÉNÉRAL <?= $labels['totalSuffix'] ?> (<?= count($products) ?> références)
+                        Total général <?= mb_strtolower($labels['totalSuffix']) ?> (<?= count($products) ?> références)
                     </td>
                     <td class="col-price">-</td>
                     <td class="col-initial"><?= $totalInitialStock ?></td>
@@ -345,8 +337,7 @@ foreach ($products as $p) {
         <!-- Tableau des encaissements par moyen de paiement -->
         <div class="excel-sub-box">
             <h3 class="excel-sub-box-title">
-                <i class="fa-solid fa-cash-register"></i>
-                RÉCAPITULATIF DES ENCAISSEMENTS (<?= htmlspecialchars($shortPeriod) ?>)
+                Récapitulatif des encaissements (<?= htmlspecialchars($shortPeriod) ?>)
             </h3>
             <table class="excel-payment-table">
                 <thead>
@@ -358,24 +349,24 @@ foreach ($products as $p) {
                 </thead>
                 <tbody>
                     <tr>
-                        <td><i class="fa-solid fa-credit-card" style="color: var(--report-info); width: 18px;"></i> Carte Bancaire (CB)</td>
+                        <td>Carte Bancaire (CB)</td>
                         <td style="text-align: center;"><?= $payments['CB']['count'] ?? 0 ?></td>
                         <td style="text-align: right; font-weight: 600;"><?= number_format((float)($payments['CB']['amount'] ?? 0), 2, ',', ' ') ?> €</td>
                     </tr>
                     <tr>
-                        <td><i class="fa-solid fa-money-bill-wave" style="color: var(--report-success-icon); width: 18px;"></i> Espèces</td>
+                        <td>Espèces</td>
                         <td style="text-align: center;"><?= $payments['Especes']['count'] ?? 0 ?></td>
                         <td style="text-align: right; font-weight: 600;"><?= number_format((float)($payments['Especes']['amount'] ?? 0), 2, ',', ' ') ?> €</td>
                     </tr>
                     <tr>
-                        <td><i class="fa-solid fa-shuffle" style="color: var(--report-purple-strong); width: 18px;"></i> Paiement Mixte</td>
+                        <td>Paiement Mixte</td>
                         <td style="text-align: center;"><?= $payments['Mixte']['count'] ?? 0 ?></td>
                         <td style="text-align: right; font-weight: 600;"><?= number_format((float)($payments['Mixte']['amount'] ?? 0), 2, ',', ' ') ?> €</td>
                     </tr>
                 </tbody>
                 <tfoot>
                     <tr class="total-pay-row">
-                        <td><strong>TOTAL RECOLTÉ <?= $labels['paymentTotal'] ?></strong></td>
+                        <td><strong>Total encaissé <?= mb_strtolower($labels['paymentTotal']) ?></strong></td>
                         <td style="text-align: center;"><strong><?= $totalTransactions ?></strong></td>
                         <td style="text-align: right;"><strong><?= number_format($totalRevenue, 2, ',', ' ') ?> €</strong></td>
                     </tr>
@@ -386,8 +377,7 @@ foreach ($products as $p) {
         <!-- Encadré Validation & Signatures -->
         <div class="excel-sub-box">
             <h3 class="excel-sub-box-title">
-                <i class="fa-solid fa-file-signature"></i>
-                CONTRÔLE, RAPPROCHEMENT & SIGNATURES
+                Contrôle, rapprochement et signatures
             </h3>
             <div class="signatures-grid">
                 <div class="signature-card">
@@ -414,7 +404,7 @@ foreach ($products as $p) {
 
     <!-- Notice de bas de page -->
     <footer class="excel-footer-note">
-        <span><i class="fa-solid fa-circle-info"></i> Document officiel <?= $labels['footer'] ?> généré par ASER Task POS. Conserver ce bordereau pour l'audit et le rapprochement comptable.</span>
+        <span>Document officiel <?= $labels['footer'] ?> généré par ASER Task POS. Conserver ce bordereau pour l'audit et le rapprochement comptable.</span>
         <span>Page 1 / 1</span>
     </footer>
 

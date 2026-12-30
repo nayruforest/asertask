@@ -3,365 +3,138 @@
     window.csrfToken = "<?= $_SESSION['csrf_token'] ?>";
     window.currentUserRole = <?= $_SESSION['user_role_id'] ?>;
 </script>
+<?php
+$roleId = (int)$_SESSION['user_role_id'];
+$isAdmin = $roleId <= 1;
+$canManageTasks = $roleId <= 2;
+
+$daysFr = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+$monthsFr = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+$monthsShortFr = ['', 'janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+$longDate = fn(int $ts): string => $daysFr[(int)date('w', $ts)] . ' ' . date('j', $ts) . ' ' . $monthsFr[(int)date('n', $ts)] . ' ' . date('Y', $ts);
+// L'année n'est précisée que si ce n'est pas l'année en cours
+$shortDate = fn(int $ts): string => date('j', $ts) . ' ' . $monthsShortFr[(int)date('n', $ts)] . (date('Y', $ts) !== date('Y') ? ' ' . date('Y', $ts) : '');
+$hour = fn(int $ts): string => date('G', $ts) . ' h' . (date('i', $ts) !== '00' ? ' ' . date('i', $ts) : '');
+$plural = fn(int $n, string $one, string $many): string => $n . ' ' . ($n > 1 ? $many : $one);
+$tone = fn(array $event): string => 'tone-' . ((int)$event['id'] % 5);
+?>
 
 <div class="dashboard-container">
-    
-    <!-- BARRE LATÉRALE : Liste des Événements -->
-    <aside class="events-sidebar">
-        <div class="sidebar-header">
-            <h2><i class="fa-solid fa-folder-open"></i> Événements</h2>
-            <?php if ($_SESSION['user_role_id'] <= 1): ?>
-                <button class="btn btn-icon-only btn-primary" onclick="openModal('event-modal')" title="Créer un événement">
-                    <i class="fa-solid fa-plus"></i>
-                </button>
-            <?php endif; ?>
-        </div>
 
+    <!-- Liste des événements -->
+    <aside class="events-sidebar">
+        <h2>Événements</h2>
         <div class="events-list">
             <?php if (empty($events)): ?>
-                <div class="empty-state">
-                    <i class="fa-solid fa-calendar-xmark"></i>
-                    <p>Aucun événement disponible.</p>
-                </div>
-            <?php else: ?>
-                <?php foreach ($events as $event): ?>
-                    <a href="index.php?route=dashboard&event_id=<?= $event['id'] ?>" 
-                       class="event-item <?= $selectedEvent && $selectedEvent['id'] == $event['id'] ? 'active' : '' ?>">
-                        <div class="event-item-info">
-                            <span class="event-item-title">
-                                <?= htmlspecialchars($event['title']) ?>
-                                <?php if (!empty($event['is_restricted'])): ?>
-                                    <i class="fa-solid fa-lock" style="color: var(--text-muted); margin-left: 0.25rem; font-size: 0.75rem;" title="Bureau restreint"></i>
-                                <?php endif; ?>
-                            </span>
-                            <span class="event-item-date">
-                                <i class="fa-regular fa-clock"></i> 
-                                <?= date('d/m/Y', strtotime($event['start_date'])) ?>
-                            </span>
-                        </div>
-                        <span class="badge badge-neutral"><?= $event['task_count'] ?> tâches</span>
-                    </a>
-                <?php endforeach; ?>
+                <p class="text-muted">Aucun événement disponible.</p>
             <?php endif; ?>
+            <?php foreach ($events as $event): ?>
+                <?php
+                $startTs = strtotime($event['start_date']);
+                $isActive = $selectedEvent && $selectedEvent['id'] == $event['id'];
+                ?>
+                <a href="index.php?route=dashboard&event_id=<?= $event['id'] ?>" class="event-item <?= $tone($event) ?> <?= $isActive ? 'active' : '' ?>" <?= $isActive ? 'aria-current="true"' : '' ?>>
+                    <span class="event-date"><?= date('j', $startTs) ?><small><?= $monthsShortFr[(int)date('n', $startTs)] ?></small></span>
+                    <span>
+                        <span class="event-item-title"><?= htmlspecialchars($event['title']) ?></span>
+                        <span class="event-item-sub"><?= $plural((int)$event['task_count'], 'tâche', 'tâches') ?><?= !empty($event['is_restricted']) ? ', privé' : '' ?></span>
+                    </span>
+                </a>
+            <?php endforeach; ?>
         </div>
+        <?php if ($isAdmin): ?>
+            <button type="button" class="btn btn-primary" onclick="openModal('event-modal')">Nouvel événement</button>
+        <?php endif; ?>
     </aside>
 
-    <!-- SECTION PRINCIPALE : Détails de l'événement et Tableau des tâches -->
+    <!-- Événement sélectionné et ses tâches -->
     <section class="event-workspace">
         <?php if (!$selectedEvent): ?>
-            <div class="workspace-empty">
-                <i class="fa-solid fa-network-wired workspace-empty-icon"></i>
-                <h2>Bienvenue dans AserTask</h2>
-                <p>Sélectionnez un événement dans le panneau latéral pour afficher les tâches et fichiers associés, ou créez un nouvel événement si vous êtes administrateur.</p>
+            <div class="event-hero">
+                <svg viewBox="0 0 400 400" aria-hidden="true"><use href="#gyro"/></svg>
+                <div>
+                    <h1>Bienvenue dans ASERTask</h1>
+                    <p><?= $isAdmin ? 'Choisissez un événement ou créez-en un pour organiser ses tâches.' : 'Choisissez un événement pour voir ses tâches.' ?></p>
+                </div>
             </div>
         <?php else: ?>
-            
-            <!-- En-tête de l'événement actif -->
-            <div class="workspace-header">
-                <div class="event-details">
-                    <h1>
-                        <?= htmlspecialchars($selectedEvent['title']) ?>
-                        <?php if (!empty($selectedEvent['is_restricted'])): ?>
-                            <span class="badge badge-neutral" style="margin-left: 0.5rem; font-size: 0.8rem; background-color: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); vertical-align: middle; display: inline-flex; align-items: center; gap: 0.25rem;">
-                                <i class="fa-solid fa-lock"></i> Privé (Bureau)
-                            </span>
-                        <?php endif; ?>
-                    </h1>
-                    <div class="event-metadata">
-                        <span><i class="fa-solid fa-calendar-days"></i> Du <strong><?= date('d/m/Y H:i', strtotime($selectedEvent['start_date'])) ?></strong> au <strong><?= date('d/m/Y H:i', strtotime($selectedEvent['end_date'])) ?></strong></span>
-                        <span><i class="fa-solid fa-wallet"></i> Budget : <strong><?= number_format($selectedEvent['budget'], 2, ',', ' ') ?> €</strong></span>
-                        <span><i class="fa-solid fa-user-tie"></i> Organisé par <strong><?= htmlspecialchars($selectedEvent['creator_name']) ?></strong></span>
-                    </div>
-                    <?php if (!empty($selectedEvent['description'])): ?>
-                        <p class="event-desc"><?= nl2br(htmlspecialchars($selectedEvent['description'])) ?></p>
-                    <?php endif; ?>
-                </div>
-                
-                <!-- Bouton d'action pour ajouter des tâches -->
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                    <?php if ($_SESSION['user_role_id'] <= 2): ?>
-                        <button class="btn btn-primary" onclick="openAddTaskModal(null)">
-                            <i class="fa-solid fa-circle-plus"></i> Ajouter une tâche
-                        </button>
-                    <?php endif; ?>
-                    <?php if ($_SESSION['user_role_id'] <= 1): ?>
-                        <button class="btn btn-danger" onclick="deleteEvent(<?= $selectedEvent['id'] ?>, '<?= htmlspecialchars($selectedEvent['title'], ENT_QUOTES) ?>')" title="Supprimer cet événement">
-                            <i class="fa-solid fa-trash-can"></i> Supprimer l'événement
-                        </button>
-                    <?php endif; ?>
-                </div>
-            </div>
-
             <?php
-            // Calculer les statistiques de l'événement en temps réel
             $totalTasksCount = 0;
             $doneTasksCount = 0;
-            $doingTasksCount = 0;
-            $todoTasksCount = 0;
             $overdueTasksCount = 0;
-
-            if (!empty($tasksTree)) {
-                foreach ($tasksTree as $task) {
+            foreach ($tasksTree as $task) {
+                foreach (array_merge([$task], $task['subtasks']) as $item) {
                     $totalTasksCount++;
-                    if ($task['status'] === 'done') {
+                    if ($item['status'] === 'done') {
                         $doneTasksCount++;
-                    } else {
-                        if ($task['status'] === 'doing') $doingTasksCount++;
-                        else $todoTasksCount++;
-                        
-                        if (strtotime($task['due_date']) < time()) {
-                            $overdueTasksCount++;
-                        }
-                    }
-                    
-                    if (!empty($task['subtasks'])) {
-                        foreach ($task['subtasks'] as $sub) {
-                            $totalTasksCount++;
-                            if ($sub['status'] === 'done') {
-                                $doneTasksCount++;
-                            } else {
-                                if ($sub['status'] === 'doing') $doingTasksCount++;
-                                else $todoTasksCount++;
-                                
-                                if (strtotime($sub['due_date']) < time()) {
-                                    $overdueTasksCount++;
-                                }
-                            }
-                        }
+                    } elseif (strtotime($item['due_date']) < time()) {
+                        $overdueTasksCount++;
                     }
                 }
             }
-            $completionRate = $totalTasksCount > 0 ? round(($doneTasksCount / $totalTasksCount) * 100) : 0;
+            $startTs = strtotime($selectedEvent['start_date']);
+            $endTs = strtotime($selectedEvent['end_date']);
+            $isSameDay = date('Y-m-d', $startTs) === date('Y-m-d', $endTs);
             ?>
-
-            <!-- SECTION STATISTIQUES ÉVÉNEMENT (KPIs) -->
-            <div class="event-stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon icon-tasks"><i class="fa-solid fa-list-check"></i></div>
-                    <div class="stat-details">
-                        <span class="stat-label">Tâches totales</span>
-                        <span class="stat-value" id="kpi-total-tasks"><?= $totalTasksCount ?></span>
-                        <span class="stat-sub">
-                            <span id="kpi-tasks-sub-counts"><?= $doingTasksCount ?> en cours, <?= $todoTasksCount ?> à faire</span>
-                            <?php if ($overdueTasksCount > 0): ?>
-                                <strong class="text-danger" id="kpi-overdue-alert" style="color: var(--danger-text); display: block; margin-top: 0.25rem;">
-                                    <i class="fa-solid fa-triangle-exclamation"></i> <?= $overdueTasksCount ?> en retard !
-                                </strong>
-                            <?php endif; ?>
-                        </span>
-                    </div>
+            <div class="event-hero <?= $tone($selectedEvent) ?>">
+                <svg viewBox="0 0 400 400" aria-hidden="true"><use href="#gyro"/></svg>
+                <div>
+                    <?php if (!empty($selectedEvent['is_restricted'])): ?>
+                        <p class="event-private">Privé, visible par le bureau</p>
+                    <?php endif; ?>
+                    <h1><?= htmlspecialchars($selectedEvent['title']) ?></h1>
+                    <?php if (!empty($selectedEvent['description'])): ?>
+                        <p><?= nl2br(htmlspecialchars($selectedEvent['description'])) ?></p>
+                    <?php endif; ?>
                 </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon icon-progress"><i class="fa-solid fa-chart-line"></i></div>
-                    <div class="stat-details">
-                        <span class="stat-label">Progression</span>
-                        <span class="stat-value" id="kpi-progression-rate"><?= $completionRate ?>%</span>
-                        <div class="stat-progress-bar">
-                            <div class="stat-progress-fill" id="kpi-progress-fill" style="width: <?= $completionRate ?>%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon icon-budget"><i class="fa-solid fa-coins"></i></div>
-                    <div class="stat-details">
-                        <span class="stat-label">Budget alloué</span>
-                        <span class="stat-value"><?= number_format($selectedEvent['budget'], 0, ',', ' ') ?> €</span>
-                        <span class="stat-sub">Prévisionnel global</span>
-                    </div>
+                <div class="event-facts">
+                    <?php if ($isSameDay): ?>
+                        <p><?= ucfirst($longDate($startTs)) ?>, de <?= $hour($startTs) ?> à <?= $hour($endTs) ?></p>
+                    <?php else: ?>
+                        <p>Du <?= $longDate($startTs) ?>, <?= $hour($startTs) ?>, au <?= $longDate($endTs) ?>, <?= $hour($endTs) ?></p>
+                    <?php endif; ?>
+                    <p>Budget de <?= number_format((float)$selectedEvent['budget'], 2, ',', ' ') ?> €, organisé par <?= htmlspecialchars($selectedEvent['creator_name']) ?></p>
+                    <?php if ($totalTasksCount > 0): ?>
+                        <p><span id="kpi-progress"><?= $plural($doneTasksCount, 'étape terminée', 'étapes terminées') ?> sur <?= $totalTasksCount ?></span><span class="event-overdue" id="kpi-overdue"><?= $overdueTasksCount > 0 ? ', ' . $overdueTasksCount . ' en retard' : '' ?></span></p>
+                    <?php endif; ?>
                 </div>
             </div>
-            <!-- Liste des tâches hiérarchiques (Arbre à 2 niveaux) -->
+
+            <div class="tasks-toolbar">
+                <h2>Tâches</h2>
+                <?php foreach (['all' => 'Toutes', 'todo' => 'À faire', 'doing' => 'En cours', 'done' => 'Terminées'] as $filterKey => $filterLabel): ?>
+                    <button type="button" class="task-filter" data-filter="<?= $filterKey ?>" aria-pressed="<?= $filterKey === 'all' ? 'true' : 'false' ?>" onclick="filterTasks('<?= $filterKey ?>')"><?= $filterLabel ?></button>
+                <?php endforeach; ?>
+                <?php if ($canManageTasks): ?>
+                    <button type="button" class="btn btn-primary" onclick="openAddTaskModal(null)">Ajouter une tâche</button>
+                <?php endif; ?>
+            </div>
+
             <div class="tasks-board">
-                <h2><i class="fa-solid fa-list-check"></i> Plan d'action de l'événement</h2>
-                
                 <?php if (empty($tasksTree)): ?>
-                    <div class="empty-state card-empty">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <p>Aucune tâche n'a été créée pour cet événement.</p>
-                        <?php if ($_SESSION['user_role_id'] <= 2): ?>
-                            <button class="btn btn-secondary btn-sm" onclick="openAddTaskModal(null)">Créer la première tâche</button>
-                        <?php endif; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="tasks-tree">
-                        <?php foreach ($tasksTree as $task): ?>
-                            
-                            <!-- TÂCHE PRINCIPALE (Niveau 1) -->
-                             <?php $isMainTaskOverdue = strtotime($task['due_date']) < time() && $task['status'] !== 'done'; ?>
-                             <div class="task-card main-task <?= $isMainTaskOverdue ? 'task-overdue' : '' ?>" id="task-<?= $task['id'] ?>">
-                                 <div class="task-header">
-                                     <div class="task-title-group">
-                                         <span class="task-drag-handle"><i class="fa-solid fa-folder"></i></span>
-                                         <h3 class="task-title">
-                                             <?= htmlspecialchars($task['title']) ?>
-                                             <?php if ($isMainTaskOverdue): ?>
-                                                 <span class="badge-overdue-tag"><i class="fa-solid fa-triangle-exclamation"></i> En retard</span>
-                                             <?php endif; ?>
-                                         </h3>
-                                     </div>
-                                    <div class="task-meta">
-                                        <span class="task-due-date <?= strtotime($task['due_date']) < time() && $task['status'] !== 'done' ? 'overdue' : '' ?>">
-                                            <i class="fa-solid fa-calendar-day"></i> Échéance : <?= date('d/m/Y', strtotime($task['due_date'])) ?>
-                                        </span>
-                                        <?php if (!empty($task['assignee_name'])): ?>
-                                            <span class="task-assignee"><i class="fa-solid fa-user"></i> <?= htmlspecialchars($task['assignee_name']) ?></span>
-                                        <?php endif; ?>
-                                        <?php if (!empty($task['poles'])): ?>
-                                            <span class="task-poles">
-                                                <i class="fa-solid fa-people-group"></i>
-                                                <?php foreach ($task['poles'] as $pole): ?>
-                                                    <span class="badge-pole" title="<?= htmlspecialchars($pole['name']) ?>"><?= htmlspecialchars($pole['name']) ?></span>
-                                                <?php endforeach; ?>
-                                            </span>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-
-                                <?php if (!empty($task['description'])): ?>
-                                    <p class="task-description"><?= nl2br(htmlspecialchars($task['description'])) ?></p>
-                                <?php endif; ?>
-
-                                <?php if (!empty($task['remark'])): ?>
-                                    <p class="task-remark" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px dashed var(--border-color);">
-                                        <i class="fa-solid fa-comment-dots"></i> <strong>Remarque :</strong> <?= nl2br(htmlspecialchars($task['remark'])) ?>
-                                    </p>
-                                <?php endif; ?>
-
-                                <?php if ($_SESSION['user_role_id'] <= 1 && !empty($task['admin_remark'])): ?>
-                                    <p class="task-admin-remark" style="font-size: 0.9rem; color: #f87171; margin-bottom: 1rem; padding-left: 0.75rem; border-left: 2px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); padding-top: 0.25rem; padding-bottom: 0.25rem;">
-                                        <i class="fa-solid fa-user-shield"></i> <strong>Remarque Admin :</strong> <?= nl2br(htmlspecialchars($task['admin_remark'])) ?>
-                                    </p>
-                                <?php endif; ?>
-
-                                <!-- Gestion du Statut (Chargé de mission, Vice-Président et Admin peuvent modifier) -->
-                                <div class="task-actions-row">
-                                    <div class="status-selector-container">
-                                        <label for="status-<?= $task['id'] ?>">Statut :</label>
-                                        <select id="status-<?= $task['id'] ?>" class="status-select status-<?= $task['status'] ?>" 
-                                                onchange="updateTaskStatus(<?= $task['id'] ?>, this.value)">
-                                            <option value="todo" <?= $task['status'] === 'todo' ? 'selected' : '' ?>>À faire</option>
-                                            <option value="doing" <?= $task['status'] === 'doing' ? 'selected' : '' ?>>En cours</option>
-                                            <option value="done" <?= $task['status'] === 'done' ? 'selected' : '' ?>>Terminé</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="task-buttons">
-                                        <?php if ($_SESSION['user_role_id'] <= 2): ?>
-                                            <button class="btn btn-link btn-sm" onclick="openAddTaskModal(<?= $task['id'] ?>, '<?= htmlspecialchars($task['title'], ENT_QUOTES) ?>')">
-                                                <i class="fa-solid fa-level-down-alt"></i> Ajouter une sous-tâche
-                                            </button>
-                                            <button class="btn btn-link btn-sm" onclick="openEditTaskModal(<?= htmlspecialchars(json_encode($task), ENT_QUOTES, 'UTF-8') ?>)">
-                                                <i class="fa-solid fa-pen-to-square"></i> Modifier
-                                            </button>
-                                            <button class="btn btn-link btn-sm text-danger" style="color: var(--danger-text);" onclick="deleteTask(<?= $task['id'] ?>)">
-                                                <i class="fa-solid fa-trash-can"></i> Supprimer
-                                            </button>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-
-                                <!-- SOUS-TÂCHES (Niveau 2) -->
-                                <?php if (!empty($task['subtasks'])): ?>
-                                    <div class="subtasks-container">
-                                        <?php foreach ($task['subtasks'] as $subtask): ?>
-                                            <?php $subtask['parent_title'] = $task['title']; ?>
-                                             <?php $isSubTaskOverdue = strtotime($subtask['due_date']) < time() && $subtask['status'] !== 'done'; ?>
-                                             <div class="task-card sub-task <?= $isSubTaskOverdue ? 'task-overdue' : '' ?>" id="task-<?= $subtask['id'] ?>">
-                                                 <div class="task-header">
-                                                     <div class="task-title-group">
-                                                         <span class="task-drag-handle"><i class="fa-solid fa-arrow-right-long"></i></span>
-                                                         <h4 class="task-title">
-                                                             <?= htmlspecialchars($subtask['title']) ?>
-                                                             <?php if ($isSubTaskOverdue): ?>
-                                                                 <span class="badge-overdue-tag"><i class="fa-solid fa-triangle-exclamation"></i> En retard</span>
-                                                             <?php endif; ?>
-                                                         </h4>
-                                                     </div>
-                                                    <div class="task-meta">
-                                                        <span class="task-due-date <?= strtotime($subtask['due_date']) < time() && $subtask['status'] !== 'done' ? 'overdue' : '' ?>">
-                                                            <i class="fa-solid fa-calendar-day"></i> <?= date('d/m/Y', strtotime($subtask['due_date'])) ?>
-                                                        </span>
-                                                         <?php if (!empty($subtask['assignee_name'])): ?>
-                                                             <span class="task-assignee"><i class="fa-solid fa-user"></i> <?= htmlspecialchars($subtask['assignee_name']) ?></span>
-                                                         <?php endif; ?>
-                                                         <?php if (!empty($subtask['poles'])): ?>
-                                                             <span class="task-poles">
-                                                                 <i class="fa-solid fa-people-group"></i>
-                                                                 <?php foreach ($subtask['poles'] as $pole): ?>
-                                                                     <span class="badge-pole" title="<?= htmlspecialchars($pole['name']) ?>"><?= htmlspecialchars($pole['name']) ?></span>
-                                                                 <?php endforeach; ?>
-                                                             </span>
-                                                         <?php endif; ?>
-                                                    </div>
-                                                </div>
-
-                                                <?php if (!empty($subtask['description'])): ?>
-                                                    <p class="task-description"><?= nl2br(htmlspecialchars($subtask['description'])) ?></p>
-                                                <?php endif; ?>
-
-                                                 <?php if (!empty($subtask['remark'])): ?>
-                                                    <p class="task-remark" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px dashed var(--border-color);">
-                                                        <i class="fa-solid fa-comment-dots"></i> <strong>Remarque :</strong> <?= nl2br(htmlspecialchars($subtask['remark'])) ?>
-                                                    </p>
-                                                <?php endif; ?>
-
-                                                <?php if ($_SESSION['user_role_id'] <= 1 && !empty($subtask['admin_remark'])): ?>
-                                                    <p class="task-admin-remark" style="font-size: 0.85rem; color: #f87171; margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 2px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); padding-top: 0.25rem; padding-bottom: 0.25rem;">
-                                                        <i class="fa-solid fa-user-shield"></i> <strong>Remarque Admin :</strong> <?= nl2br(htmlspecialchars($subtask['admin_remark'])) ?>
-                                                    </p>
-                                                <?php endif; ?>
-
-                                                <div class="task-actions-row">
-                                                    <div class="status-selector-container">
-                                                        <label for="status-<?= $subtask['id'] ?>">Statut :</label>
-                                                        <select id="status-<?= $subtask['id'] ?>" class="status-select status-<?= $subtask['status'] ?>" 
-                                                                onchange="updateTaskStatus(<?= $subtask['id'] ?>, this.value)">
-                                                            <option value="todo" <?= $subtask['status'] === 'todo' ? 'selected' : '' ?>>À faire</option>
-                                                            <option value="doing" <?= $subtask['status'] === 'doing' ? 'selected' : '' ?>>En cours</option>
-                                                            <option value="done" <?= $subtask['status'] === 'done' ? 'selected' : '' ?>>Terminé</option>
-                                                        </select>
-                                                    </div>
-                                                    <?php if ($_SESSION['user_role_id'] <= 2): ?>
-                                                        <div class="task-buttons">
-                                                            <button class="btn btn-link btn-sm" onclick="openEditTaskModal(<?= htmlspecialchars(json_encode($subtask), ENT_QUOTES, 'UTF-8') ?>)">
-                                                                <i class="fa-solid fa-pen-to-square"></i> Modifier
-                                                            </button>
-                                                            <button class="btn btn-link btn-sm text-danger" style="color: var(--danger-text);" onclick="deleteTask(<?= $subtask['id'] ?>)">
-                                                                <i class="fa-solid fa-trash-can"></i> Supprimer
-                                                            </button>
-                                                        </div>
-                                                    <?php endif; ?>
-                                                </div>
-
-                                                <!-- Fichiers joints pour la sous-tâche -->
-                                                <?php if (!empty($subtask['files'])): ?>
-                                                    <div class="task-attachments">
-                                                        <h4><i class="fa-solid fa-paperclip"></i> Fichiers joints :</h4>
-                                                        <ul class="file-list">
-                                                            <?php foreach ($subtask['files'] as $file): ?>
-                                                                <li>
-                                                                    <a href="<?= $file['file_url'] ?>" target="_blank" class="file-link">
-                                                                        <i class="fa-solid fa-file-image"></i> <?= htmlspecialchars($file['file_name']) ?>
-                                                                    </a>
-                                                                    <span class="file-uploader">(Par <?= htmlspecialchars($file['uploader_name']) ?>)</span>
-                                                                </li>
-                                                            <?php endforeach; ?>
-                                                        </ul>
-                                                    </div>
-                                                <?php endif; ?>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                <?php endif; ?>
-
+                    <p class="empty-state">Aucune tâche pour cet événement.</p>
+                <?php endif; ?>
+                <?php foreach ($tasksTree as $task): ?>
+                    <div class="task-card main-task" id="task-<?= $task['id'] ?>">
+                        <?php $isSubtask = false; include __DIR__ . '/partials/task_row.php'; ?>
+                        <?php $parentTask = $task; ?>
+                        <?php foreach ($parentTask['subtasks'] as $task): ?>
+                            <?php $task['parent_title'] = $parentTask['title']; ?>
+                            <div class="task-card sub-task" id="task-<?= $task['id'] ?>">
+                                <?php $isSubtask = true; include __DIR__ . '/partials/task_row.php'; ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
-                <?php endif; ?>
+                <?php endforeach; ?>
+                <p class="empty-state hidden" id="tasks-filter-empty">Aucune tâche avec ce statut.</p>
             </div>
-            
+
+            <?php if ($isAdmin): ?>
+                <p class="empty-state">
+                    <button type="button" class="btn-text-link is-danger" onclick="deleteEvent(<?= $selectedEvent['id'] ?>, <?= htmlspecialchars(json_encode($selectedEvent['title']), ENT_QUOTES) ?>)">Supprimer cet événement</button>
+                </p>
+            <?php endif; ?>
         <?php endif; ?>
     </section>
 </div>
@@ -375,8 +148,8 @@
 <div id="event-modal" class="modal-overlay hidden">
     <div class="modal-card">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-calendar-plus"></i> Créer un nouvel événement</h3>
-            <button class="modal-close" onclick="closeModal('event-modal')">&times;</button>
+            <h3>Créer un nouvel événement</h3>
+            <button type="button" class="modal-close" aria-label="Fermer" onclick="closeModal('event-modal')">&times;</button>
         </div>
         <div class="modal-body">
             <div id="event-alert" class="alert alert-danger hidden"></div>
@@ -410,13 +183,12 @@
                     <input type="number" id="event_budget" name="budget" step="0.01" min="0" value="0.00">
                 </div>
 
-                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">
-                    <input type="checkbox" id="event_is_restricted" name="is_restricted" value="1" style="cursor: pointer; width: 1.2rem; height: 1.2rem; accent-color: var(--primary);">
-                    <label for="event_is_restricted" style="cursor: pointer; font-weight: 500; display: flex; flex-direction: column; gap: 0.15rem;">
-                        <span style="font-size: 0.9rem; color: var(--text-primary);">Événement privé (Bureau restreint)</span>
-                        <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 400;">Visible uniquement par la Présidence, la Trésorerie et le Secrétariat</small>
-                    </label>
-                </div>
+                <label class="form-check" for="event_is_restricted">
+                    <input type="checkbox" id="event_is_restricted" name="is_restricted" value="1">
+                    <span>Événement privé
+                        <small>Visible uniquement par la Présidence, la Trésorerie et le Secrétariat</small>
+                    </span>
+                </label>
 
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('event-modal')">Annuler</button>
@@ -433,8 +205,8 @@
 <div id="task-modal" class="modal-overlay hidden">
     <div class="modal-card">
         <div class="modal-header">
-            <h3 id="task-modal-title"><i class="fa-solid fa-tasks"></i> Ajouter une tâche</h3>
-            <button class="modal-close" onclick="closeModal('task-modal')">&times;</button>
+            <h3 id="task-modal-title">Ajouter une tâche</h3>
+            <button type="button" class="modal-close" aria-label="Fermer" onclick="closeModal('task-modal')">&times;</button>
         </div>
         <div class="modal-body">
             <div id="task-alert" class="alert alert-danger hidden"></div>
@@ -467,8 +239,8 @@
 
                 <?php if ($_SESSION['user_role_id'] <= 1): ?>
                 <div class="form-group" id="admin-remark-group">
-                    <label for="task_admin_remark" style="color: #f87171;"><i class="fa-solid fa-user-shield"></i> Remarque Administrateur (Privé)</label>
-                    <textarea id="task_admin_remark" name="admin_remark" rows="2" placeholder="Note confidentielle visible uniquement par les administrateurs..." style="border-color: var(--danger-border); background-color: rgba(248, 113, 113, 0.08);"></textarea>
+                    <label for="task_admin_remark">Note des administrateurs (privée)</label>
+                    <textarea id="task_admin_remark" name="admin_remark" rows="2" placeholder="Note confidentielle visible uniquement par les administrateurs..."></textarea>
                 </div>
                 <?php endif; ?>
 
@@ -478,9 +250,9 @@
                         <input type="datetime-local" id="task_due_date" name="due_date" required>
                     </div>
                     <div class="form-group col-6">
-                        <label for="task_assigned_to">Vice-Président / Chargé de mission assigné</label>
+                        <label for="task_assigned_to">Attribuée à</label>
                         <select id="task_assigned_to" name="assigned_to">
-                            <option value="">-- Non assignée --</option>
+                            <option value="">Non attribuée</option>
                             <?php foreach ($allUsers as $user): ?>
                                 <option value="<?= $user['id'] ?>"><?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['role_name']) ?><?= !empty($user['pole_name']) ? ' - ' . htmlspecialchars($user['pole_name']) : '' ?>)</option>
                             <?php endforeach; ?>
@@ -490,18 +262,17 @@
 
                 <!-- SÉLECTION DES PÔLES CONCERNÉS -->
                 <div class="form-group">
-                    <label>Pôles concernés par la tâche</label>
+                    <span class="form-label">Pôles concernés par la tâche</span>
                     <div class="poles-selection-grid">
                         <?php foreach ($allPoles as $pole): ?>
                             <label class="pole-checkbox-label" id="label-pole-<?= $pole['id'] ?>">
-                                <input type="checkbox" name="poles[]" value="<?= $pole['id'] ?>" onchange="togglePoleLabelSelected(this)">
+                                <input type="checkbox" name="poles[]" value="<?= $pole['id'] ?>">
                                 <span><?= htmlspecialchars($pole['name']) ?></span>
                             </label>
                         <?php endforeach; ?>
                     </div>
                 </div>
 
-                <!-- ZONE DE TÉLÉVERSEMENT DE FICHIER (Google Drive) -->
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('task-modal')">Annuler</button>
                     <button type="submit" class="btn btn-primary" id="task-submit-btn">Enregistrer</button>
@@ -517,8 +288,8 @@
 <div id="user-modal" class="modal-overlay hidden">
     <div class="modal-card">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-user-plus"></i> Créer un nouveau compte</h3>
-            <button class="modal-close" onclick="closeModal('user-modal')">&times;</button>
+            <h3>Créer un nouveau compte</h3>
+            <button type="button" class="modal-close" aria-label="Fermer" onclick="closeModal('user-modal')">&times;</button>
         </div>
         <div class="modal-body">
             <div id="user-alert" class="alert alert-danger hidden"></div>
@@ -577,7 +348,7 @@
                             <input type="hidden" name="pole_id" value="<?= $_SESSION['user_pole_id'] ?>">
                         <?php else: ?>
                             <select id="user_pole" name="pole_id">
-                                <option value="">-- Aucun pôle --</option>
+                                <option value="">Aucun pôle</option>
                                 <?php foreach ($allPoles as $pole): ?>
                                     <option value="<?= $pole['id'] ?>"><?= htmlspecialchars($pole['name']) ?></option>
                                 <?php endforeach; ?>
@@ -599,14 +370,14 @@
 <!-- 4. Modal : Gestion des Comptes -->
 <?php if ($_SESSION['user_role_id'] <= 2): ?>
 <div id="manage-users-modal" class="modal-overlay hidden">
-    <div class="modal-card" style="max-width: 800px; width: 95%;">
+    <div class="modal-card is-wide">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-users-gear"></i> Gestion des comptes</h3>
-            <button class="modal-close" onclick="closeModal('manage-users-modal')">&times;</button>
+            <h3>Comptes</h3>
+            <button type="button" class="modal-close" aria-label="Fermer" onclick="closeModal('manage-users-modal')">&times;</button>
         </div>
         <div class="modal-body">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;">
-                <p class="text-secondary" style="font-size: 0.95rem; margin: 0;">
+            <div class="users-intro">
+                <p class="text-secondary">
                     <?php if ($_SESSION['user_role_id'] === 0): ?>
                         Vous avez un accès Développeur (Super Admin) : gestion totale de l'ensemble des comptes.
                     <?php elseif ($_SESSION['user_role_id'] === 1): ?>
@@ -615,12 +386,12 @@
                         Vous pouvez créer et supprimer uniquement les comptes Chargés de mission de votre pôle.
                     <?php endif; ?>
                 </p>
-                <button class="btn btn-primary btn-sm" onclick="closeModal('manage-users-modal'); openModal('user-modal')">
-                    <i class="fa-solid fa-user-plus"></i> Créer un compte
+                <button class="btn btn-primary" onclick="closeModal('manage-users-modal'); openModal('user-modal')">
+                    Créer un compte
                 </button>
             </div>
             
-            <div style="overflow-x: auto; max-height: 400px;">
+            <div class="table-scroll">
                 <table class="user-management-table">
                     <thead>
                         <tr>
@@ -628,7 +399,7 @@
                             <th>Adresse email</th>
                             <th>Rôle</th>
                             <th>Pôle</th>
-                            <th style="width: 80px; text-align: center;">Actions</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -644,7 +415,7 @@
                         ?>
                         <?php if (empty($visibleUsers)): ?>
                             <tr>
-                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                <td colspan="5">
                                     Aucun compte utilisateur à gérer.
                                 </td>
                             </tr>
@@ -654,27 +425,17 @@
                                 <tr>
                                     <td><strong><?= htmlspecialchars($user['name']) ?></strong></td>
                                     <td><?= htmlspecialchars($user['email']) ?></td>
-                                    <td>
-                                        <?php 
-                                            $roleClass = 'badge-volunteer';
-                                            if ($user['role_name'] === 'Développeur') $roleClass = 'badge-dev';
-                                            elseif ($user['role_name'] === 'Administrateur') $roleClass = 'badge-admin';
-                                            elseif ($user['role_name'] === 'Vice-Président') $roleClass = 'badge-resp';
-                                        ?>
-                                        <span class="role-badge <?= $roleClass ?>" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; text-transform: uppercase;">
-                                            <?= htmlspecialchars($user['role_name']) ?>
-                                        </span>
-                                    </td>
+                                    <td><?= htmlspecialchars($user['role_name']) ?></td>
                                     <td>
                                         <?php $canEditTargetPole = ($_SESSION['user_role_id'] === 0) || ($_SESSION['user_role_id'] === 1 && !$isTargetDev); ?>
-                                        <select class="user-pole-select" onchange="updateUserPole(<?= $user['id'] ?>, this.value)" <?= !$canEditTargetPole ? 'disabled title="Compte protégé"' : '' ?> style="padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: <?= !$canEditTargetPole ? '#161f33' : '#1c2742' ?>; color: var(--text-primary); cursor: <?= !$canEditTargetPole ? 'not-allowed' : 'pointer' ?>; transition: var(--transition);">
+                                        <select class="user-pole-select" onchange="updateUserPole(<?= $user['id'] ?>, this.value)" <?= !$canEditTargetPole ? 'disabled title="Compte protégé"' : '' ?>>
                                             <?php if ($_SESSION['user_role_id'] <= 1): ?>
-                                                <option value="">-- Aucun --</option>
+                                                <option value="">Aucun</option>
                                                 <?php foreach ($allPoles as $pole): ?>
                                                     <option value="<?= $pole['id'] ?>" <?= $user['pole_id'] == $pole['id'] ? 'selected' : '' ?>><?= htmlspecialchars($pole['name']) ?></option>
                                                 <?php endforeach; ?>
                                             <?php else: ?>
-                                                <option value="">-- Aucun --</option>
+                                                <option value="">Aucun</option>
                                                 <?php 
                                                 $vpPoleName = '';
                                                 foreach ($allPoles as $pole) {
@@ -688,19 +449,13 @@
                                             <?php endif; ?>
                                         </select>
                                     </td>
-                                    <td style="text-align: center;">
+                                    <td>
                                         <?php if ($user['id'] == $_SESSION['user_id']): ?>
-                                            <button class="btn-danger-sm" disabled title="Vous ne pouvez pas supprimer votre propre compte">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
+                                            <button type="button" class="btn-text-link is-danger" disabled title="Vous ne pouvez pas supprimer votre propre compte">Supprimer</button>
                                         <?php elseif ($isTargetDev && $_SESSION['user_role_id'] !== 0): ?>
-                                            <button class="btn-danger-sm" disabled style="opacity: 0.5; cursor: not-allowed;" title="Compte Développeur protégé (immunité)">
-                                                <i class="fa-solid fa-shield-halved"></i>
-                                            </button>
+                                            <button type="button" class="btn-text-link is-danger" disabled title="Compte Développeur protégé (immunité)">Supprimer</button>
                                         <?php else: ?>
-                                            <button class="btn-danger-sm" onclick="deleteUser(<?= $user['id'] ?>, '<?= htmlspecialchars($user['name'], ENT_QUOTES) ?>')" title="Supprimer ce compte">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
+                                            <button type="button" class="btn-text-link is-danger" onclick="deleteUser(<?= $user['id'] ?>, <?= htmlspecialchars(json_encode($user['name']), ENT_QUOTES) ?>)" title="Supprimer ce compte">Supprimer</button>
                                         <?php endif; ?>
                                     </td>
                                 </tr>

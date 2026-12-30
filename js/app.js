@@ -87,21 +87,17 @@ function openAddTaskModal(parentId = null, parentTitle = '') {
     const polesCheckboxes = document.querySelectorAll('input[name="poles[]"]');
     polesCheckboxes.forEach(cb => {
         cb.checked = false;
-        const label = cb.closest('.pole-checkbox-label');
-        if (label) {
-            label.classList.remove('selected');
-        }
     });
 
     if (parentId) {
         // C'est une sous-tâche (Niveau 2)
-        modalTitle.innerHTML = '<i class="fa-solid fa-level-down-alt"></i> Ajouter une sous-tâche';
+        modalTitle.textContent = 'Ajouter une sous-tâche';
         parentIndicator.classList.remove("hidden");
         parentNameSpan.innerText = parentTitle;
         parentInput.value = parentId;
     } else {
         // C'est une tâche principale (Niveau 1)
-        modalTitle.innerHTML = '<i class="fa-solid fa-tasks"></i> Ajouter une tâche principale';
+        modalTitle.textContent = 'Ajouter une tâche principale';
         parentIndicator.classList.add("hidden");
         parentInput.value = "";
     }
@@ -178,24 +174,16 @@ function openEditTaskModal(task) {
     polesCheckboxes.forEach(cb => {
         const isChecked = taskPoleIds.includes(parseInt(cb.value));
         cb.checked = isChecked;
-        const label = cb.closest('.pole-checkbox-label');
-        if (label) {
-            if (isChecked) {
-                label.classList.add('selected');
-            } else {
-                label.classList.remove('selected');
-            }
-        }
     });
 
     // Set parent details if it is a subtask
     if (task.parent_id) {
-        modalTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Modifier la sous-tâche';
+        modalTitle.textContent = 'Modifier la sous-tâche';
         parentIndicator.classList.remove("hidden");
         parentNameSpan.innerText = task.parent_title || "Tâche principale";
         parentInput.value = task.parent_id;
     } else {
-        modalTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Modifier la tâche principale';
+        modalTitle.textContent = 'Modifier la tâche principale';
         parentIndicator.classList.add("hidden");
         parentInput.value = "";
     }
@@ -203,7 +191,7 @@ function openEditTaskModal(task) {
     // Update submit button text
     const submitBtn = document.getElementById("task-submit-btn");
     if (submitBtn) {
-        submitBtn.innerText = "Modifier";
+        submitBtn.innerText = "Enregistrer";
     }
 
     openModal("task-modal");
@@ -225,7 +213,7 @@ function initLoginForm() {
         const submitBtn = document.getElementById("login-submit");
         alertBox.classList.add("hidden");
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion...';
+        submitBtn.innerHTML = 'Connexion...';
 
         const formData = new FormData(form);
 
@@ -242,7 +230,7 @@ function initLoginForm() {
                     alertBox.innerText = data.message || "Identifiants invalides.";
                     alertBox.classList.remove("hidden");
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<span>Se connecter</span> <i class="fa-solid fa-right-to-bracket"></i>';
+                    submitBtn.innerHTML = '<span>Se connecter</span>';
                 }
             })
             .catch(err => {
@@ -250,7 +238,7 @@ function initLoginForm() {
                 alertBox.innerText = "Une erreur technique est survenue.";
                 alertBox.classList.remove("hidden");
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = '<span>Se connecter</span> <i class="fa-solid fa-right-to-bracket"></i>';
+                submitBtn.innerHTML = '<span>Se connecter</span>';
             });
     });
 }
@@ -356,14 +344,6 @@ function updateTaskStatus(taskId, newStatus) {
         select.className = "status-select status-" + newStatus;
     }
 
-    // Gestion visuelle du retard
-    const taskCard = document.getElementById("task-" + taskId);
-    if (taskCard && newStatus === "done") {
-        taskCard.classList.remove("task-overdue");
-        const overdueBadge = taskCard.querySelector(".badge-overdue-tag");
-        if (overdueBadge) overdueBadge.style.display = "none";
-    }
-
     const formData = new FormData();
     formData.append("task_id", taskId);
     formData.append("status", newStatus);
@@ -393,10 +373,6 @@ function updateTaskStatus(taskId, newStatus) {
 
                 const parentCard = document.getElementById("task-" + data.parent_id);
                 if (parentCard) {
-                    parentCard.classList.remove("task-overdue");
-                    const parentOverdueBadge = parentCard.querySelector(".badge-overdue-tag");
-                    if (parentOverdueBadge) parentOverdueBadge.style.display = "none";
-
                     // Animation d'accomplissement de la tâche mère
                     parentCard.classList.add("task-parent-completed");
                     setTimeout(() => {
@@ -417,48 +393,56 @@ function updateTaskStatus(taskId, newStatus) {
 }
 
 /**
- * Recalcule dynamiquement les indicateurs clés (Progression, tâches en cours, etc.)
+ * Fait avancer une tâche au statut suivant : à faire, en cours, terminée, puis retour.
  */
-function updateDashboardKPIs() {
-    const allSelects = document.querySelectorAll(".tasks-board .status-select");
-    if (!allSelects.length) return;
-
-    let total = allSelects.length;
-    let done = 0;
-    let doing = 0;
-    let todo = 0;
-
-    allSelects.forEach(sel => {
-        if (sel.value === "done") done++;
-        else if (sel.value === "doing") doing++;
-        else todo++;
-    });
-
-    const rate = total > 0 ? Math.round((done / total) * 100) : 0;
-
-    const rateEl = document.getElementById("kpi-progression-rate");
-    const fillEl = document.getElementById("kpi-progress-fill");
-    if (rateEl) rateEl.textContent = rate + "%";
-    if (fillEl) fillEl.style.width = rate + "%";
-
-    const subEl = document.getElementById("kpi-tasks-sub-counts");
-    if (subEl) {
-        subEl.textContent = `${doing} en cours, ${todo} à faire`;
-    }
+function cycleTaskStatus(taskId) {
+    const select = document.getElementById("status-" + taskId);
+    if (!select) return;
+    select.value = { todo: "doing", doing: "done", done: "todo" }[select.value];
+    updateTaskStatus(taskId, select.value);
 }
 
 /**
- * Gère le style actif des labels de cases à cocher des pôles.
+ * Filtre la liste par statut. Une tâche reste visible si l'une de ses sous-tâches correspond.
  */
-function togglePoleLabelSelected(checkbox) {
-    const label = checkbox.closest('.pole-checkbox-label');
-    if (label) {
-        if (checkbox.checked) {
-            label.classList.add('selected');
-        } else {
-            label.classList.remove('selected');
-        }
-    }
+function filterTasks(status) {
+    document.querySelectorAll(".task-filter").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.filter === status));
+    });
+
+    const matches = card => status === "all" || card.querySelector(":scope > .task-row .status-select").value === status;
+    let visibleCount = 0;
+    document.querySelectorAll(".main-task").forEach(card => {
+        const isMatch = matches(card);
+        let hasVisibleSubtask = false;
+        card.querySelectorAll(".sub-task").forEach(sub => {
+            const isSubVisible = matches(sub);
+            sub.classList.toggle("hidden", !isSubVisible);
+            hasVisibleSubtask = hasVisibleSubtask || isSubVisible;
+        });
+        const isVisible = isMatch || hasVisibleSubtask;
+        card.classList.toggle("hidden", !isVisible);
+        if (isVisible) visibleCount++;
+    });
+
+    const hasTasks = document.querySelector(".main-task") !== null;
+    document.getElementById("tasks-filter-empty").classList.toggle("hidden", !hasTasks || visibleCount > 0);
+}
+
+/**
+ * Recalcule l'avancement affiché dans l'en-tête de l'événement.
+ */
+function updateDashboardKPIs() {
+    const rows = [...document.querySelectorAll(".tasks-board .task-row")];
+    const progress = document.getElementById("kpi-progress");
+    if (!rows.length || !progress) return;
+
+    const isDone = row => row.querySelector(".status-select").value === "done";
+    const done = rows.filter(isDone).length;
+    const overdue = rows.filter(row => !isDone(row) && row.querySelector(".badge-overdue-tag")).length;
+
+    progress.textContent = `${done} ${done > 1 ? "étapes terminées" : "étape terminée"} sur ${rows.length}`;
+    document.getElementById("kpi-overdue").textContent = overdue > 0 ? `, ${overdue} en retard` : "";
 }
 
 /**
@@ -475,7 +459,7 @@ function initUserForm() {
         const submitBtn = document.getElementById("user-submit-btn");
         alertBox.classList.add("hidden");
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Création...';
+        submitBtn.innerHTML = 'Création...';
 
         const formData = new FormData(form);
 

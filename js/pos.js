@@ -67,132 +67,64 @@ function clearCart() {
 // Mettre à jour l'interface du panier
 function updateCartUI() {
     const cartContainer = document.getElementById('cart-items');
-    const totalDisplay = document.getElementById('cart-total-display');
-    const btnPrice = document.getElementById('checkout-btn-price');
-    const checkoutBtn = document.getElementById('checkout-btn');
+    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    document.getElementById('cart-total-display').textContent = formatMoney(total);
+    document.getElementById('checkout-btn').disabled = cart.length === 0;
 
     if (cart.length === 0) {
-        cartContainer.innerHTML = `
-            <div class="empty-cart">
-                <i class="fa-solid fa-basket-shopping"></i>
-                <p>Le panier est vide</p>
-                <span>Sélectionnez des produits à gauche</span>
-            </div>
-        `;
-        totalDisplay.textContent = '0,00 €';
-        btnPrice.textContent = '0,00 €';
-        checkoutBtn.disabled = true;
+        cartContainer.innerHTML = '<p class="empty-cart">Touchez un produit pour commencer.</p>';
         return;
     }
 
-    let total = 0;
-    let html = '';
+    cartContainer.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <span class="cart-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+            <span class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="updateQuantity(${item.id}, -1)" aria-label="Retirer un ${escapeHtml(item.name)}">−</button>
+                <span class="qty-value">${item.quantity}</span>
+                <button type="button" class="qty-btn" onclick="updateQuantity(${item.id}, 1)" aria-label="Ajouter un ${escapeHtml(item.name)}">+</button>
+            </span>
+            <span class="cart-item-price">${formatMoney(item.price * item.quantity)}</span>
+        </div>
+    `).join('');
 
-    cart.forEach(item => {
-        const itemTotal = item.price * item.quantity;
-        total += itemTotal;
-        html += `
-            <div class="cart-item">
-                <div class="cart-item-info">
-                    <span class="cart-item-name">${escapeHtml(item.name)}</span>
-                    <span class="cart-item-price">${formatMoney(itemTotal)}</span>
-                </div>
-                <div class="cart-item-controls">
-                    <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)"><i class="fa-solid fa-minus"></i></button>
-                    <span class="item-qty">${item.quantity}</span>
-                    <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)"><i class="fa-solid fa-plus"></i></button>
-                </div>
-            </div>
-        `;
-    });
-
-    cartContainer.innerHTML = html;
-    
-    const formattedTotal = formatMoney(total);
-    totalDisplay.textContent = formattedTotal;
-    btnPrice.textContent = formattedTotal;
-    checkoutBtn.disabled = false;
-    
     // Scroller vers le bas pour voir les nouveaux articles
     cartContainer.scrollTop = cartContainer.scrollHeight;
 }
 
 // Afficher une notification
 function showToast(message, isError = false) {
-    const toast = document.getElementById('pos-toast');
-    const msgEl = document.getElementById('toast-msg');
-    const icon = toast.querySelector('i');
-    
-    msgEl.textContent = message;
-    
-    if (isError) {
-        toast.style.borderColor = 'var(--danger)';
-        icon.className = 'fa-solid fa-circle-exclamation';
-        icon.style.color = 'var(--danger)';
-    } else {
-        toast.style.borderColor = 'var(--primary)';
-        icon.className = 'fa-solid fa-circle-check';
-        icon.style.color = 'var(--primary)';
-    }
-
-    toast.classList.add('show');
-    
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3000);
+    showAppToast(message, isError ? 'error' : 'success');
 }
+
+const PAYMENT_LABELS = { CB: 'CB', Especes: 'Espèces', Mixte: 'Mixte' };
 
 // Fonction pour mettre à jour la liste des ventes dans l'UI
 function updateSalesList(sales) {
     currentSales = sales || [];
     const salesList = document.getElementById('sales-list');
-    if (!sales || sales.length === 0) {
-        salesList.innerHTML = '<p class="text-muted">Aucune vente enregistrée sur cette période.</p>';
+    if (currentSales.length === 0) {
+        salesList.innerHTML = '<p class="text-muted">Aucune vente sur cette sélection.</p>';
         return;
     }
-    
-    let html = '';
-    sales.forEach(sale => {
-        const dateObj = new Date(sale.created_at);
-        const timeStr = `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')} - ${String(dateObj.getDate()).padStart(2, '0')}/${String(dateObj.getMonth()+1).padStart(2, '0')}`;
-        
-        let itemsHtml = '';
-        if (sale.items) {
-            sale.items.forEach(item => {
-                itemsHtml += `<li>${item.quantity}x ${escapeHtml(item.product_name)}</li>`;
-            });
-        }
-        
-        const methodClass = 'badge-' + sale.payment_method.toLowerCase();
-        let icon = 'fa-money-bill-transfer';
-        if (sale.payment_method === 'CB') icon = 'fa-credit-card';
-        if (sale.payment_method === 'Especes') icon = 'fa-coins';
 
-        html += `
-            <div class="sale-item" id="sale-item-${sale.id}" style="animation: slideIn 0.3s ease">
-                <div class="sale-header">
-                    <div class="sale-header-info">
-                        <span class="sale-id">#${String(sale.id).padStart(4, '0')}</span>
-                        <span class="sale-time">${timeStr}</span>
-                    </div>
-                    <button type="button" class="btn-edit-sale" onclick="openEditSaleModal(${sale.id})" title="Modifier cette vente">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
-                </div>
-                <div class="sale-body">
-                    <ul class="sale-products">
-                        ${itemsHtml}
-                    </ul>
-                    <div class="sale-summary">
-                        <span class="sale-method ${methodClass}"><i class="fa-solid ${icon}"></i> ${sale.payment_method}</span>
-                        <span class="sale-total">${formatMoney(sale.total_amount)}</span>
-                    </div>
-                </div>
+    const today = new Date().toDateString();
+    salesList.innerHTML = currentSales.map(sale => {
+        const date = new Date(sale.created_at.replace(' ', 'T'));
+        const time = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const day = date.toDateString() === today ? '' : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ', ';
+        const items = (sale.items || []).map(item => `${item.quantity} ${escapeHtml(item.product_name)}`).join(', ');
+
+        return `
+            <div class="sale-item" id="sale-item-${sale.id}">
+                <span class="sale-products" title="${items}">${items}</span>
+                <span class="sale-total">${formatMoney(sale.total_amount)}</span>
+                <span class="sale-meta">#${String(sale.id).padStart(4, '0')}, ${day}${time}, ${PAYMENT_LABELS[sale.payment_method]}</span>
+                <button type="button" class="btn-text-link btn-edit-sale" onclick="openEditSaleModal(${sale.id})">Modifier</button>
             </div>
         `;
-    });
-    
-    salesList.innerHTML = html;
+    }).join('');
 }
 
 // Filtrer l'historique des ventes selon la période et le type de paiement (sans rechargement de page)
@@ -242,8 +174,8 @@ async function processCheckout() {
     
     const checkoutBtn = document.getElementById('checkout-btn');
     checkoutBtn.disabled = true;
-    const originalText = checkoutBtn.querySelector('.btn-text').textContent;
-    checkoutBtn.querySelector('.btn-text').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Traitement...';
+    const originalText = checkoutBtn.textContent;
+    checkoutBtn.textContent = 'Encaissement...';
     
     const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
@@ -273,55 +205,14 @@ async function processCheckout() {
         if (data.success) {
             showToast('Vente enregistrée avec succès !');
             
-            // Décrémenter les stocks affichés sur les cartes produits et dans le tableau de gestion
+            // Décrémenter les stocks affichés et ceux utilisés par la modification de vente
             cart.forEach(item => {
                 const cardEl = document.getElementById(`prod-card-${item.id}`);
-                if (cardEl) {
-                    const currentStock = parseInt(cardEl.getAttribute('data-stock') || '0');
-                    const newStock = Math.max(0, currentStock - item.quantity);
-                    cardEl.setAttribute('data-stock', newStock);
-                    
-                    // Mettre à jour les classes
-                    cardEl.className = 'product-card ' + (newStock <= 0 ? 'out-of-stock' : (newStock < 10 ? 'low-stock' : ''));
-                    
-                    // Mettre à jour le badge de stock
-                    const badgeContainer = cardEl.querySelector('.product-stock');
-                    if (badgeContainer) {
-                        if (newStock <= 0) {
-                            badgeContainer.innerHTML = '<span class="stock-badge badge-out"><i class="fa-solid fa-triangle-exclamation"></i> Rupture</span>';
-                        } else if (newStock < 10) {
-                            badgeContainer.innerHTML = `<span class="stock-badge badge-low"><i class="fa-solid fa-circle-exclamation"></i> Restant : ${newStock}</span>`;
-                        } else {
-                            badgeContainer.innerHTML = `<span class="stock-badge badge-ok"><i class="fa-solid fa-circle-check"></i> En stock : ${newStock}</span>`;
-                        }
-                    }
-                    
-                    // Mettre à jour l'état du bouton add
-                    const addBtn = cardEl.querySelector('.add-btn');
-                    if (addBtn) {
-                        if (newStock <= 0) {
-                            addBtn.setAttribute('disabled', 'disabled');
-                        } else {
-                            addBtn.removeAttribute('disabled');
-                        }
-                    }
-                }
-                
-                // Mettre à jour également le tableau de gestion des stocks
-                const tableInput = document.getElementById(`stock-input-${item.id}`);
-                if (tableInput) tableInput.value = Math.max(0, parseInt(tableInput.value) - item.quantity);
-                
-                const tableQtySpan = document.getElementById(`stock-qty-val-${item.id}`);
-                if (tableQtySpan) {
-                    const newStock = Math.max(0, parseInt(tableQtySpan.textContent) - item.quantity);
-                    tableQtySpan.textContent = newStock;
-                    
-                    const tableStatusBadge = document.getElementById(`stock-status-badge-${item.id}`);
-                    if (tableStatusBadge) {
-                        tableStatusBadge.className = 'stock-status-badge ' + (newStock <= 0 ? 'status-out' : (newStock < 10 ? 'status-low' : 'status-ok'));
-                        tableStatusBadge.textContent = newStock <= 0 ? 'Rupture' : (newStock < 10 ? 'Stock Bas' : 'OK');
-                    }
-                }
+                if (!cardEl) return;
+                const newStock = Math.max(0, parseInt(cardEl.dataset.stock) - item.quantity);
+                setCardStock(cardEl, newStock);
+                const product = (window.allProducts || []).find(p => parseInt(p.id) === item.id);
+                if (product) product.stock = newStock;
             });
 
             clearCart();
@@ -336,7 +227,7 @@ async function processCheckout() {
         showToast('Erreur de connexion au serveur.', true);
         console.error(err);
     } finally {
-        checkoutBtn.querySelector('.btn-text').textContent = originalText;
+        checkoutBtn.textContent = originalText;
         if (cart.length > 0) checkoutBtn.disabled = false;
     }
 }
@@ -363,37 +254,19 @@ function hideEditAlert() {
     }
 }
 
+// Mettre à jour le stock affiché sur une carte du catalogue
+function setCardStock(cardEl, stock) {
+    cardEl.dataset.stock = stock;
+    cardEl.disabled = stock <= 0;
+    cardEl.querySelector('.product-stock').textContent = stock <= 0 ? 'Épuisé' : (stock < 10 ? `Reste ${stock}` : '');
+}
+
 // Mettre à jour l'affichage des stocks sur les cartes produits du catalogue
 function updateCatalogProductsStock(products) {
-    if (!products || !Array.isArray(products)) return;
-    
+    if (!Array.isArray(products)) return;
     products.forEach(p => {
         const cardEl = document.getElementById(`prod-card-${p.id}`);
-        if (cardEl) {
-            const newStock = parseInt(p.stock);
-            cardEl.setAttribute('data-stock', newStock);
-            cardEl.className = 'product-card ' + (newStock <= 0 ? 'out-of-stock' : (newStock < 10 ? 'low-stock' : ''));
-
-            const badgeContainer = cardEl.querySelector('.product-stock');
-            if (badgeContainer) {
-                if (newStock <= 0) {
-                    badgeContainer.innerHTML = '<span class="stock-badge badge-out"><i class="fa-solid fa-triangle-exclamation"></i> Rupture</span>';
-                } else if (newStock < 10) {
-                    badgeContainer.innerHTML = `<span class="stock-badge badge-low"><i class="fa-solid fa-circle-exclamation"></i> Restant : ${newStock}</span>`;
-                } else {
-                    badgeContainer.innerHTML = `<span class="stock-badge badge-ok"><i class="fa-solid fa-circle-check"></i> En stock : ${newStock}</span>`;
-                }
-            }
-
-            const addBtn = cardEl.querySelector('.add-btn');
-            if (addBtn) {
-                if (newStock <= 0) {
-                    addBtn.setAttribute('disabled', 'disabled');
-                } else {
-                    addBtn.removeAttribute('disabled');
-                }
-            }
-        }
+        if (cardEl) setCardStock(cardEl, parseInt(p.stock));
     });
 }
 
@@ -402,7 +275,7 @@ function populateEditProductSelect() {
     const select = document.getElementById('edit-add-product-select');
     if (!select) return;
 
-    select.innerHTML = '<option value="">-- Ajouter un article manquant... --</option>';
+    select.innerHTML = '<option value="">Ajouter un article</option>';
 
     // Si window.allProducts est vide ou incomplet, récupérer depuis les cartes du catalogue dans le DOM en secours
     if (!window.allProducts || window.allProducts.length <= 1) {
@@ -546,12 +419,7 @@ function renderEditSaleItems() {
     if (!container || !editingSale) return;
 
     if (editingSale.items.length === 0) {
-        container.innerHTML = `
-            <div class="edit-empty-items">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <p>Aucun article dans cette vente. Veuillez ajouter au moins un produit ci-dessous.</p>
-            </div>
-        `;
+        container.innerHTML = '<p class="edit-empty-items">Aucun article dans cette vente. Ajoutez au moins un produit ci-dessous.</p>';
         totalDisplay.textContent = '0,00 €';
         return;
     }
@@ -565,23 +433,16 @@ function renderEditSaleItems() {
 
         html += `
             <div class="edit-sale-item-row" data-product-id="${item.product_id}">
-                <div class="edit-item-info">
-                    <span class="edit-item-name">${escapeHtml(item.product_name)}</span>
-                    <span class="edit-item-price">${formatMoney(item.unit_price)} / u</span>
-                </div>
-                <div class="edit-item-controls">
-                    <button type="button" class="edit-qty-btn" onclick="updateEditItemQuantity(${item.product_id}, -1)">
-                        <i class="fa-solid fa-minus"></i>
-                    </button>
-                    <span class="edit-qty-val">${item.quantity}</span>
-                    <button type="button" class="edit-qty-btn" onclick="updateEditItemQuantity(${item.product_id}, 1)">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                    <span class="edit-item-subtotal">${formatMoney(subtotal)}</span>
-                    <button type="button" class="edit-remove-btn" onclick="removeEditItem(${item.product_id})" title="Retirer cet article">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </div>
+                <span>${escapeHtml(item.product_name)}
+                    <span class="edit-item-price">${formatMoney(item.unit_price)} l'unité</span>
+                </span>
+                <span class="qty-stepper">
+                    <button type="button" class="qty-btn" onclick="updateEditItemQuantity(${item.product_id}, -1)" aria-label="Retirer un">−</button>
+                    <span class="qty-value">${item.quantity}</span>
+                    <button type="button" class="qty-btn" onclick="updateEditItemQuantity(${item.product_id}, 1)" aria-label="Ajouter un">+</button>
+                </span>
+                <span class="edit-item-subtotal">${formatMoney(subtotal)}</span>
+                <button type="button" class="btn-text-link is-danger" onclick="removeEditItem(${item.product_id})">Retirer</button>
             </div>
         `;
     });
@@ -683,10 +544,9 @@ async function submitSaleUpdate() {
     const paymentMethod = selectedRadio.value;
 
     const saveBtn = document.getElementById('btn-save-sale-edit');
-    const btnText = saveBtn.querySelector('.btn-text');
-    const originalText = btnText.textContent;
+    const originalText = saveBtn.textContent;
     saveBtn.disabled = true;
-    btnText.textContent = "Enregistrement...";
+    saveBtn.textContent = "Enregistrement...";
 
     const activePeriod = document.getElementById('sales-period-select')?.value || 'all';
     const activePayment = document.getElementById('sales-payment-select')?.value || 'all';
@@ -737,7 +597,7 @@ async function submitSaleUpdate() {
         showEditAlert('Erreur de connexion au serveur.');
     } finally {
         saveBtn.disabled = false;
-        btnText.textContent = originalText;
+        saveBtn.textContent = originalText;
     }
 }
 
@@ -761,7 +621,14 @@ document.addEventListener('keydown', (e) => {
         if (editModal && !editModal.classList.contains('hidden')) {
             return;
         }
+        // Un lien, une liste ou un bouton ciblé garde son comportement normal.
+        // Exception : après un clic sur un produit, Entrée encaisse au lieu d'en ajouter un autre.
+        const productCard = e.target.closest('.product-card');
+        if (!productCard && e.target.closest('a, button, select')) {
+            return;
+        }
         if (cart.length > 0) {
+            e.preventDefault();
             processCheckout();
         }
     }
@@ -769,6 +636,8 @@ document.addEventListener('keydown', (e) => {
 
 // Écouteurs directs sur les sélecteurs de filtre des ventes (période & type de paiement)
 document.addEventListener('DOMContentLoaded', () => {
+    updateSalesList(currentSales);
+
     const periodSelect = document.getElementById('sales-period-select');
     if (periodSelect) {
         periodSelect.addEventListener('change', () => {

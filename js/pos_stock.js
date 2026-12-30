@@ -5,27 +5,7 @@ const formatMoney = (amount) => {
 
 // Afficher une notification
 function showToast(message, isError = false) {
-    const toast = document.getElementById('pos-toast');
-    const msgEl = document.getElementById('toast-msg');
-    const icon = toast.querySelector('i');
-    
-    msgEl.textContent = message;
-    
-    if (isError) {
-        toast.style.borderColor = 'var(--danger)';
-        icon.className = 'fa-solid fa-circle-exclamation';
-        icon.style.color = 'var(--danger)';
-    } else {
-        toast.style.borderColor = 'var(--primary)';
-        icon.className = 'fa-solid fa-circle-check';
-        icon.style.color = 'var(--primary)';
-    }
-
-    toast.classList.add('show');
-    
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3000);
+    showAppToast(message, isError ? 'error' : 'success');
 }
 
 // Variables globales de filtrage
@@ -48,15 +28,11 @@ function filterCategory(category) {
     applyFilters();
 }
 
-// Filtrer par barre de recherche
-function filterProductsByQuery() {
-    applyFilters();
-}
-
 // Appliquer tous les filtres combinés (catégorie + recherche)
 function applyFilters() {
     const query = document.getElementById('stock-search-input').value.toLowerCase().trim();
     const cards = document.querySelectorAll('#stock-grid .stock-card-item');
+    let visibleCount = 0;
 
     cards.forEach(card => {
         const name = card.getAttribute('data-name') || '';
@@ -65,12 +41,11 @@ function applyFilters() {
         const matchesCategory = (activeCategory === 'all' || category === activeCategory.toLowerCase());
         const matchesQuery = (name.includes(query) || category.includes(query));
 
-        if (matchesCategory && matchesQuery) {
-            card.style.display = 'flex';
-        } else {
-            card.style.display = 'none';
-        }
+        const isVisible = matchesCategory && matchesQuery;
+        card.classList.toggle('hidden', !isVisible);
+        if (isVisible) visibleCount++;
     });
+    document.getElementById('stock-empty').classList.toggle('hidden', visibleCount > 0);
 }
 
 // Ajuster le stock par incrément/décrément (+/-)
@@ -126,61 +101,24 @@ function checkProductChanges(productId) {
     const currentStock = parseInt(input.value) || 0;
     const isModified = (currentStock !== originalStock);
 
-    const modifiedTag = document.getElementById(`modified-tag-${productId}`);
-    if (isModified) {
-        cardEl.classList.add('has-changes');
-        if (modifiedTag) modifiedTag.style.display = 'inline-flex';
-    } else {
-        cardEl.classList.remove('has-changes');
-        if (modifiedTag) modifiedTag.style.display = 'none';
-    }
+    cardEl.classList.toggle('has-changes', isModified);
 
-    // Mettre à jour l'apparence visuelle temporaire de la carte (classe & badge)
+    // Mettre à jour l'apparence visuelle temporaire de la carte (badge)
     const isOut = currentStock <= 0;
     const isLow = !isOut && currentStock < 10;
-    cardEl.classList.toggle('card-out', isOut);
-    cardEl.classList.toggle('card-low', isLow);
-    cardEl.classList.toggle('card-ok', !isOut && !isLow);
 
     const badge = document.getElementById(`stock-badge-${productId}`);
     if (badge) {
         badge.className = 'stock-status-badge ' + (isOut ? 'status-out' : (isLow ? 'status-low' : 'status-ok'));
-        badge.textContent = isOut ? 'Rupture' : (isLow ? 'Stock Bas' : 'En stock');
+        badge.textContent = isOut ? 'Rupture' : (isLow ? 'Stock bas' : 'En stock');
     }
 }
 
-// Mettre à jour l'état du bouton global et de la barre flottante
+// Mettre à jour la barre flottante des modifications en attente
 function updateModifiedUI() {
-    const modifiedCards = document.querySelectorAll('#stock-grid .stock-card-item.has-changes');
-    const count = modifiedCards.length;
-
-    // Bouton de la barre d'outils
-    const saveAllBtn = document.getElementById('save-all-stocks-btn');
-    const saveAllBadge = document.getElementById('save-all-badge');
-    if (saveAllBtn && saveAllBadge) {
-        if (count > 0) {
-            saveAllBtn.disabled = false;
-            saveAllBadge.textContent = count;
-            saveAllBadge.style.display = 'inline-flex';
-            saveAllBtn.classList.add('active-changes');
-        } else {
-            saveAllBtn.disabled = true;
-            saveAllBadge.style.display = 'none';
-            saveAllBtn.classList.remove('active-changes');
-        }
-    }
-
-    // Barre flottante en bas d'écran
-    const floatingBar = document.getElementById('stock-floating-bar');
-    const floatingCount = document.getElementById('floating-changes-count');
-    if (floatingBar && floatingCount) {
-        floatingCount.textContent = count;
-        if (count > 0) {
-            floatingBar.classList.remove('hidden');
-        } else {
-            floatingBar.classList.add('hidden');
-        }
-    }
+    const count = document.querySelectorAll('#stock-grid .stock-card-item.has-changes').length;
+    document.getElementById('floating-changes-count').textContent = `${count} ${count > 1 ? 'modifications' : 'modification'} en attente`;
+    document.getElementById('stock-floating-bar').classList.toggle('hidden', count === 0);
 }
 
 // Enregistrer les modifications de stock d'un seul produit en BDD
@@ -200,7 +138,7 @@ async function saveStockLevel(productId) {
 
     // État de chargement
     saveBtn.disabled = true;
-    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi...';
+    saveBtn.innerHTML = 'Envoi...';
 
     try {
         const response = await fetch('index.php?route=api-pos-update-stock', {
@@ -220,9 +158,7 @@ async function saveStockLevel(productId) {
         if (data.success) {
             showToast('Stock mis à jour avec succès !');
 
-            // Mettre à jour l'affichage et l'attribut d'origine
-            const display = document.getElementById(`stock-display-${productId}`);
-            if (display) display.textContent = newStock;
+            // Mettre à jour le stock d'origine
             cardEl.setAttribute('data-original-stock', newStock);
 
             // Réévaluer l'état de modification
@@ -262,19 +198,10 @@ async function saveAllStockLevels() {
 
     if (items.length === 0) return;
 
-    const saveAllBtn = document.getElementById('save-all-stocks-btn');
-    const floatingSaveBtn = document.getElementById('btn-floating-save');
-    const originalToolbarHtml = saveAllBtn ? saveAllBtn.innerHTML : '';
-    const originalFloatingHtml = floatingSaveBtn ? floatingSaveBtn.innerHTML : '';
-
-    if (saveAllBtn) {
-        saveAllBtn.disabled = true;
-        saveAllBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enregistrement...';
-    }
-    if (floatingSaveBtn) {
-        floatingSaveBtn.disabled = true;
-        floatingSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enregistrement...';
-    }
+    const saveBtn = document.getElementById('btn-floating-save');
+    const originalText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Enregistrement...';
 
     try {
         const response = await fetch('index.php?route=api-pos-batch-update-stock', {
@@ -294,10 +221,8 @@ async function saveAllStockLevels() {
             // Mettre à jour chaque produit enregistré
             items.forEach(item => {
                 const cardEl = document.getElementById(`stock-card-${item.id}`);
-                const display = document.getElementById(`stock-display-${item.id}`);
                 if (cardEl) {
                     cardEl.setAttribute('data-original-stock', item.stock);
-                    if (display) display.textContent = item.stock;
                     checkProductChanges(item.id);
                 }
             });
@@ -311,14 +236,8 @@ async function saveAllStockLevels() {
         showToast('Erreur de connexion au serveur.', true);
         console.error(err);
     } finally {
-        if (saveAllBtn) {
-            saveAllBtn.disabled = false;
-            saveAllBtn.innerHTML = originalToolbarHtml;
-        }
-        if (floatingSaveBtn) {
-            floatingSaveBtn.disabled = false;
-            floatingSaveBtn.innerHTML = originalFloatingHtml;
-        }
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
         updateModifiedUI();
     }
 }
@@ -421,7 +340,7 @@ async function submitProductForm(e) {
     
     alertEl.classList.add('hidden');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Création...';
+    submitBtn.innerHTML = 'Création...';
     
     try {
         const response = await fetch('index.php?route=api-pos-create-product', {
@@ -512,65 +431,30 @@ async function deleteProduct(productId, name) {
     }
 }
 
-// Générer l'HTML de la carte produit
+// Générer l'HTML d'une ligne produit (même structure que partials/stock_row.php)
 function createCardHtml(product) {
     const isOut = product.stock <= 0;
     const isLow = !isOut && product.stock < 10;
-    const cardStatusClass = isOut ? 'card-out' : (isLow ? 'card-low' : 'card-ok');
-    const badgeStatusClass = isOut ? 'status-out' : (isLow ? 'status-low' : 'status-ok');
-    const statusLabel = isOut ? 'Rupture' : (isLow ? 'Stock Bas' : 'En stock');
-    const formattedPrice = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(product.price);
-
-    const deleteButtonHtml = IS_ADMIN ? `
-        <button class="delete-product-btn" onclick="deleteProduct(${product.id}, '${escapeHtml(product.name)}')" title="Supprimer ce produit">
-            <i class="fa-solid fa-trash-can"></i>
-        </button>
-    ` : '';
+    const name = escapeHtml(product.name);
 
     return `
-        <div class="stock-card-item ${cardStatusClass}" 
-             id="stock-card-${product.id}"
-             data-id="${product.id}"
-             data-original-stock="${product.stock}"
-             data-name="${escapeHtml(product.name.toLowerCase())}"
-             data-category="${escapeHtml(product.category.toLowerCase())}">
-            
-            <div class="stock-card-header">
+        <div class="stock-card-item" id="stock-card-${product.id}" data-id="${product.id}" data-original-stock="${product.stock}"
+             data-name="${escapeHtml(product.name.toLowerCase())}" data-category="${escapeHtml(product.category.toLowerCase())}">
+            <div>
+                <h3 class="stock-card-title">${name}</h3>
                 <span class="stock-card-category">${escapeHtml(product.category)}</span>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span class="stock-card-price">${formattedPrice} €</span>
-                    ${deleteButtonHtml}
-                </div>
             </div>
-
-            <h3 class="stock-card-title">${escapeHtml(product.name)}</h3>
-
-            <div class="stock-card-status">
-                <span class="stock-status-badge ${badgeStatusClass}" id="stock-badge-${product.id}">
-                    ${statusLabel}
-                </span>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span class="stock-modified-tag" id="modified-tag-${product.id}" style="display: none;">
-                        <i class="fa-solid fa-pen"></i> Modifié
-                    </span>
-                    <div class="stock-current-qty">
-                        Stock : <strong id="stock-display-${product.id}">${product.stock}</strong>
-                    </div>
-                </div>
+            <span class="stock-card-price">${formatMoney(product.price)}</span>
+            <span><span class="stock-status-badge ${isOut ? 'status-out' : (isLow ? 'status-low' : 'status-ok')}" id="stock-badge-${product.id}">${isOut ? 'Rupture' : (isLow ? 'Stock bas' : 'En stock')}</span></span>
+            <div class="stock-qty-adjust">
+                <button type="button" class="adjust-btn" onclick="adjustStock(${product.id}, -10)" title="Enlever 10">−10</button>
+                <button type="button" class="adjust-btn" onclick="adjustStock(${product.id}, -1)" title="Enlever 1">−1</button>
+                <input type="number" class="stock-qty-input" id="qty-input-${product.id}" data-product-id="${product.id}" value="${product.stock}" min="0" aria-label="Stock de ${name}" oninput="onStockInputChange(${product.id})" onchange="validateQtyInput(this, ${product.id})">
+                <button type="button" class="adjust-btn" onclick="adjustStock(${product.id}, 1)" title="Ajouter 1">+1</button>
+                <button type="button" class="adjust-btn" onclick="adjustStock(${product.id}, 10)" title="Ajouter 10">+10</button>
             </div>
-
-            <div class="stock-card-actions">
-                <div class="stock-qty-adjust">
-                    <button class="adjust-btn minus-ten" onclick="adjustStock(${product.id}, -10)" title="Enlever 10">-10</button>
-                    <button class="adjust-btn minus-one" onclick="adjustStock(${product.id}, -1)" title="Enlever 1">-1</button>
-                    <input type="number" class="stock-qty-input" id="qty-input-${product.id}" data-product-id="${product.id}" value="${product.stock}" min="0" oninput="onStockInputChange(${product.id})" onchange="validateQtyInput(this, ${product.id})">
-                    <button class="adjust-btn plus-one" onclick="adjustStock(${product.id}, 1)" title="Ajouter 1">+1</button>
-                    <button class="adjust-btn plus-ten" onclick="adjustStock(${product.id}, 10)" title="Ajouter 10">+10</button>
-                </div>
-                <button class="stock-save-btn" onclick="saveStockLevel(${product.id})" title="Valider le stock">
-                    <i class="fa-solid fa-floppy-disk"></i> Enregistrer
-                </button>
-            </div>
+            <button type="button" class="btn btn-primary stock-save-btn" onclick="saveStockLevel(${product.id})">Enregistrer</button>
+            ${IS_ADMIN ? `<button type="button" class="btn-text-link is-danger" onclick="deleteProduct(${product.id}, ${escapeHtml(JSON.stringify(product.name))})">Supprimer</button>` : ''}
         </div>
     `;
 }
@@ -603,7 +487,8 @@ function addNewCategoryTabIfNeeded(category) {
         const btn = document.createElement('button');
         btn.className = 'tab-btn';
         btn.setAttribute('data-category', category);
-        btn.setAttribute('onclick', `filterCategory('${category.replace(/'/g, "\\'")}')`);
+        btn.type = 'button';
+        btn.addEventListener('click', () => filterCategory(category));
         btn.textContent = category;
         container.appendChild(btn);
     }
