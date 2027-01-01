@@ -201,7 +201,7 @@ foreach ($products as $p) {
                         Rapport <?= mb_strtolower($labels['title']) ?> d'inventaire et de clôture de caisse
                     </h1>
                     <p class="excel-sheet-subtitle">
-                        Association ASER — Système Point de Vente & <?= $labels['subtitle'] ?>
+                        Association ASER - Système Point de Vente & <?= $labels['subtitle'] ?>
                     </p>
                 </div>
             </div>
